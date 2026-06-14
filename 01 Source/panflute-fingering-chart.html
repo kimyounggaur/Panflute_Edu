@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>팬플룻 22관 C장조 운지표</title>
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 10mm;
+    }
+
+    :root {
+      color-scheme: light;
+      --ink: #17211b;
+      --muted: #58645d;
+      --line: #cfd8d2;
+      --soft: #eef5f0;
+      --paper: #fbfcfa;
+      --accent: #1f6f5b;
+      --accent-2: #a85b2d;
+      --tube: #e8d3a5;
+      --tube-edge: #9b7545;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #e9eee9;
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    main {
+      width: 277mm;
+      min-height: 190mm;
+      margin: 0 auto;
+      padding: 12mm 13mm;
+      background: var(--paper);
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: start;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 30px;
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .badge {
+      display: grid;
+      gap: 3px;
+      min-width: 180px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .badge strong {
+      font-size: 14px;
+      color: var(--accent);
+    }
+
+    .notice {
+      margin: 0 0 14px;
+      padding: 9px 11px;
+      border-left: 4px solid var(--accent);
+      background: #f2f8f4;
+      font-size: 13px;
+    }
+
+    .tube-chart {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 14px 12px 11px;
+      margin-bottom: 14px;
+      background: #fffdfa;
+    }
+
+    .tubes {
+      display: grid;
+      grid-template-columns: repeat(22, minmax(0, 1fr));
+      gap: 4px;
+      align-items: end;
+      min-height: 176px;
+      border-bottom: 3px solid #604b32;
+      padding: 0 2px;
+    }
+
+    .tube {
+      display: grid;
+      align-items: end;
+      justify-items: center;
+      min-width: 0;
+    }
+
+    .pipe {
+      width: 100%;
+      max-width: 26px;
+      min-width: 16px;
+      border: 1.5px solid var(--tube-edge);
+      border-top: 4px solid #6c4f2d;
+      border-radius: 12px 12px 4px 4px;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.34), rgba(255,255,255,0) 38%),
+        linear-gradient(180deg, #f3dfb6, var(--tube));
+      box-shadow: inset -3px 0 0 rgba(92, 64, 34, .12);
+    }
+
+    .tube-labels {
+      display: grid;
+      grid-template-columns: repeat(22, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 7px;
+      text-align: center;
+      font-size: 10.5px;
+    }
+
+    .tube-labels span {
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .tube-labels .num {
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .tube-labels .note {
+      display: block;
+      font-weight: 700;
+      color: var(--ink);
+      font-size: 11px;
+    }
+
+    .tube-labels .kr {
+      display: block;
+      color: var(--accent);
+      font-size: 10px;
+    }
+
+    .section-title {
+      margin: 0 0 7px;
+      font-size: 15px;
+      line-height: 1.25;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.25fr .95fr;
+      gap: 13px;
+      align-items: start;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      font-size: 11.2px;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--line);
+      padding: 4px 5px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #e9f1ed;
+      color: #1c3f36;
+      font-weight: 700;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: #fbfdfb;
+    }
+
+    .natural-table {
+      table-layout: fixed;
+    }
+
+    .natural-table td:nth-child(2),
+    .natural-table td:nth-child(3) {
+      font-weight: 700;
+    }
+
+    .chromatic-table td:nth-child(2) {
+      font-weight: 700;
+      color: var(--accent-2);
+    }
+
+    .method {
+      margin: 9px 0 0;
+      padding: 9px 10px;
+      border: 1px solid #d8c8ad;
+      border-radius: 6px;
+      background: #fff8ed;
+      font-size: 12px;
+    }
+
+    .method b {
+      color: #74431f;
+    }
+
+    footer {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 10.5px;
+    }
+
+    @media screen {
+      body {
+        padding: 18px;
+      }
+
+      main {
+        box-shadow: 0 16px 50px rgba(35, 46, 39, .16);
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+      }
+
+      main {
+        width: auto;
+        min-height: auto;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>팬플룻 22관 C장조 운지표</h1>
+        <p class="subtitle">저음 긴 관부터 1번으로 번호를 붙인 기준표입니다. 팬플룻에는 지공이 없으므로 여기서 “운지”는 관 선택과 반음 운용을 뜻합니다.</p>
+      </div>
+      <div class="badge" aria-label="표기 기준">
+        <strong>기준</strong>
+        <span>22관 C장조 / Am</span>
+        <span>A4 = 440Hz, 12평균율</span>
+        <span>음역 C4-C7</span>
+      </div>
+    </header>
+
+    <p class="notice">
+      반음은 보통 목표음보다 반음 높은 자연음 관을 선택한 뒤, 악기를 입술 쪽으로 기울이거나 취구를 조금 더 덮어 음을 낮춰 냅니다. 예: C#4/Db4는 2번 관 D4를 약 반음 낮춥니다.
+    </p>
+
+    <section class="tube-chart" aria-labelledby="tube-chart-title">
+      <h2 class="section-title" id="tube-chart-title">관 배열: 1번 C4에서 22번 C7까지</h2>
+      <div class="tubes" aria-hidden="true">
+        <div class="tube"><div class="pipe" style="height: 166px"></div></div>
+        <div class="tube"><div class="pipe" style="height: 151px"></div></div>
+        <div class="tube"><div class="pipe" style="height: 139px"></div></div>
+        <div class="tube"><div class="pipe" style="height: 132px"></div></div>
+        <div class="tube"><div class="pipe" style="height: 121px"></div></div>
+        <div class="tube"><div class="pipe" style="height: 112px"></div></div>
+        <div class="tube"><div class="pipe" style="height: 103px"></div></div>
+        <div class="tube"><div class="pipe" style="height: 99px"></div></div>
+        <div class="tube"><div class="pipe" style="height: 91px"></div></div>
+        <div class="tube"><div class="pipe" style="height: 84px"></div></div>
+        <div class="tube"><div class="pipe" style="height: 81px"></div></div>
+        <div class="tube"><div class="pipe" style="height: 76px"></div></div>
+        <div class="tube"><div class="pipe" style="height: 71px"></div></div>
+        <div class="tube"><div class="pipe" style="height: 68px"></div></div>
+        <div class="tube"><div class="pipe" style="height: 64px"></div></div>
+        <div class="tube"><div class="pipe" style="height: 61px"></div></div>
+        <div class="tube"><div class="pipe" style="height: 58px"></div></div>
+        <div class="tube"><div class="pipe" style="height: 56px"></div></div>
+        <div class="tube"><div class="pipe" style="height: 54px"></div></div>
+        <div class="tube"><div class="pipe" style="height: 51px"></div></div>
+        <div class="tube"><div class="pipe" style="height: 49px"></div></div>
+        <div class="tube"><div class="pipe" style="height: 48px"></div></div>
+      </div>
+      <div class="tube-labels">
+        <span><span class="num">1</span><span class="note">C4</span><span class="kr">도</span></span>
+        <span><span class="num">2</span><span class="note">D4</span><span class="kr">레</span></span>
+        <span><span class="num">3</span><span class="note">E4</span><span class="kr">미</span></span>
+        <span><span class="num">4</span><span class="note">F4</span><span class="kr">파</span></span>
+        <span><span class="num">5</span><span class="note">G4</span><span class="kr">솔</span></span>
+        <span><span class="num">6</span><span class="note">A4</span><span class="kr">라</span></span>
+        <span><span class="num">7</span><span class="note">B4</span><span class="kr">시</span></span>
+        <span><span class="num">8</span><span class="note">C5</span><span class="kr">도</span></span>
+        <span><span class="num">9</span><span class="note">D5</span><span class="kr">레</span></span>
+        <span><span class="num">10</span><span class="note">E5</span><span class="kr">미</span></span>
+        <span><span class="num">11</span><span class="note">F5</span><span class="kr">파</span></span>
+        <span><span class="num">12</span><span class="note">G5</span><span class="kr">솔</span></span>
+        <span><span class="num">13</span><span class="note">A5</span><span class="kr">라</span></span>
+        <span><span class="num">14</span><span class="note">B5</span><span class="kr">시</span></span>
+        <span><span class="num">15</span><span class="note">C6</span><span class="kr">도</span></span>
+        <span><span class="num">16</span><span class="note">D6</span><span class="kr">레</span></span>
+        <span><span class="num">17</span><span class="note">E6</span><span class="kr">미</span></span>
+        <span><span class="num">18</span><span class="note">F6</span><span class="kr">파</span></span>
+        <span><span class="num">19</span><span class="note">G6</span><span class="kr">솔</span></span>
+        <span><span class="num">20</span><span class="note">A6</span><span class="kr">라</span></span>
+        <span><span class="num">21</span><span class="note">B6</span><span class="kr">시</span></span>
+        <span><span class="num">22</span><span class="note">C7</span><span class="kr">도</span></span>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section aria-labelledby="natural-title">
+        <h2 class="section-title" id="natural-title">자연음 관 번호</h2>
+        <table class="natural-table">
+          <thead>
+            <tr>
+              <th>관</th><th>음명</th><th>계이름</th><th>주파수</th>
+              <th>관</th><th>음명</th><th>계이름</th><th>주파수</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>C4</td><td>도</td><td>261.63</td><td>12</td><td>G5</td><td>솔</td><td>783.99</td></tr>
+            <tr><td>2</td><td>D4</td><td>레</td><td>293.66</td><td>13</td><td>A5</td><td>라</td><td>880.00</td></tr>
+            <tr><td>3</td><td>E4</td><td>미</td><td>329.63</td><td>14</td><td>B5</td><td>시</td><td>987.77</td></tr>
+            <tr><td>4</td><td>F4</td><td>파</td><td>349.23</td><td>15</td><td>C6</td><td>도</td><td>1046.50</td></tr>
+            <tr><td>5</td><td>G4</td><td>솔</td><td>392.00</td><td>16</td><td>D6</td><td>레</td><td>1174.66</td></tr>
+            <tr><td>6</td><td>A4</td><td>라</td><td>440.00</td><td>17</td><td>E6</td><td>미</td><td>1318.51</td></tr>
+            <tr><td>7</td><td>B4</td><td>시</td><td>493.88</td><td>18</td><td>F6</td><td>파</td><td>1396.91</td></tr>
+            <tr><td>8</td><td>C5</td><td>도</td><td>523.25</td><td>19</td><td>G6</td><td>솔</td><td>1567.98</td></tr>
+            <tr><td>9</td><td>D5</td><td>레</td><td>587.33</td><td>20</td><td>A6</td><td>라</td><td>1760.00</td></tr>
+            <tr><td>10</td><td>E5</td><td>미</td><td>659.25</td><td>21</td><td>B6</td><td>시</td><td>1975.53</td></tr>
+            <tr><td>11</td><td>F5</td><td>파</td><td>698.46</td><td>22</td><td>C7</td><td>도</td><td>2093.00</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section aria-labelledby="chromatic-title">
+        <h2 class="section-title" id="chromatic-title">반음 운용표</h2>
+        <table class="chromatic-table">
+          <thead>
+            <tr><th>목표 반음</th><th>사용 관</th><th>방법</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>C#4 / Db4</td><td>2번 D4</td><td>D4를 반음 낮춤</td></tr>
+            <tr><td>D#4 / Eb4</td><td>3번 E4</td><td>E4를 반음 낮춤</td></tr>
+            <tr><td>F#4 / Gb4</td><td>5번 G4</td><td>G4를 반음 낮춤</td></tr>
+            <tr><td>G#4 / Ab4</td><td>6번 A4</td><td>A4를 반음 낮춤</td></tr>
+            <tr><td>A#4 / Bb4</td><td>7번 B4</td><td>B4를 반음 낮춤</td></tr>
+            <tr><td>C#5 / Db5</td><td>9번 D5</td><td>D5를 반음 낮춤</td></tr>
+            <tr><td>D#5 / Eb5</td><td>10번 E5</td><td>E5를 반음 낮춤</td></tr>
+            <tr><td>F#5 / Gb5</td><td>12번 G5</td><td>G5를 반음 낮춤</td></tr>
+            <tr><td>G#5 / Ab5</td><td>13번 A5</td><td>A5를 반음 낮춤</td></tr>
+            <tr><td>A#5 / Bb5</td><td>14번 B5</td><td>B5를 반음 낮춤</td></tr>
+            <tr><td>C#6 / Db6</td><td>16번 D6</td><td>D6를 반음 낮춤</td></tr>
+            <tr><td>D#6 / Eb6</td><td>17번 E6</td><td>E6를 반음 낮춤</td></tr>
+            <tr><td>F#6 / Gb6</td><td>19번 G6</td><td>G6를 반음 낮춤</td></tr>
+            <tr><td>G#6 / Ab6</td><td>20번 A6</td><td>A6를 반음 낮춤</td></tr>
+            <tr><td>A#6 / Bb6</td><td>21번 B6</td><td>B6를 반음 낮춤</td></tr>
+          </tbody>
+        </table>
+        <p class="method">
+          <b>정확한 반음 확인:</b> 튜너를 켜고 해당 관의 음이 목표 반음에 맞을 때까지 악기 각도와 취구 덮임을 미세 조정합니다. Cb, E#, Fb, B#처럼 자연음과 같은 이명동음은 바로 해당 자연음 관을 사용합니다.
+        </p>
+      </section>
+    </div>
+
+    <footer>
+      참고 기준: 국내 22관 C장조(Am) 사용 관행, 22관 C조 악기의 낮은 음 C4 설명, 팬플룻 반음 연주 시 기울임/취구 덮임으로 낮추는 원리. 실제 악기의 관 배열, 조율 방식, 최저음은 제조사별로 다를 수 있습니다.
+    </footer>
+  </main>
+</body>
+</html>

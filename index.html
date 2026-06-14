@@ -1,0 +1,2449 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>팬플룻 운지법 배우기</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #F2EFE6;
+      --paper: #FBFCFA;
+      --ink: #17211B;
+      --muted: #58645D;
+      --line: #CFD8D2;
+      --green: #1F6F5B;
+      --terra: #A85B2D;
+      --red: #C2452D;
+      --soft-green: #E8F2ED;
+      --soft-terra: #FFF1DE;
+      --tube-top: #F3DFB6;
+      --tube-bottom: #E8D3A5;
+      --tube-edge: #9B7545;
+      --tube-cap: #6C4F2D;
+      --shadow: 0 8px 24px rgba(35, 46, 39, .10);
+      --radius: 16px;
+      --fast: 180ms ease-out;
+      font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-width: 320px;
+      background: var(--bg);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 360px),
+        var(--bg);
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform var(--fast), box-shadow var(--fast), background var(--fast), border-color var(--fast), color var(--fast);
+    }
+
+    button:hover {
+      border-color: rgba(31, 111, 91, .45);
+      box-shadow: 0 5px 16px rgba(35, 46, 39, .08);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .55;
+      box-shadow: none;
+    }
+
+    :focus-visible {
+      outline: 3px solid rgba(31, 111, 91, .75);
+      outline-offset: 3px;
+    }
+
+    .app {
+      width: min(1160px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 22px 0 34px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: end;
+      padding: 18px 0 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 3.2vw, 2.45rem);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: .98rem;
+    }
+
+    .standard-badge {
+      display: grid;
+      gap: 3px;
+      min-width: 220px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(251, 252, 250, .8);
+      box-shadow: var(--shadow);
+      color: var(--muted);
+      font-size: .88rem;
+    }
+
+    .standard-badge strong {
+      color: var(--green);
+      font-size: 1rem;
+    }
+
+    .tabbar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin: 8px 0 18px;
+    }
+
+    .tab-button {
+      display: grid;
+      place-items: center;
+      padding: 10px 8px;
+      font-weight: 700;
+      color: var(--muted);
+      background: rgba(251, 252, 250, .78);
+    }
+
+    .tab-button[aria-selected="true"] {
+      border-color: var(--green);
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(31, 111, 91, .20);
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.is-active {
+      display: block;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(251, 252, 250, .92);
+      box-shadow: var(--shadow);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 14px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(1.25rem, 2vw, 1.65rem);
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .section-head p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: .96rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .action-button,
+    .mode-button,
+    .chip-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 13px;
+      font-weight: 700;
+    }
+
+    .action-button.primary,
+    .mode-button.is-active,
+    .chip-button.is-active {
+      border-color: var(--green);
+      background: var(--green);
+      color: #fff;
+    }
+
+    .action-button.terra,
+    .mode-button.terra.is-active,
+    .chip-button.terra.is-active {
+      border-color: var(--terra);
+      background: var(--terra);
+      color: #fff;
+    }
+
+    .icon-button {
+      width: 44px;
+      padding: 0;
+      display: inline-grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .segmented {
+      display: inline-flex;
+      gap: 6px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .58);
+    }
+
+    .segmented button {
+      border-radius: 12px;
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
+      white-space: nowrap;
+    }
+
+    .segmented button.is-active {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .chart-wrap {
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .mobile-segment {
+      display: none;
+      margin: 0 0 12px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .mobile-segment .segmented {
+      min-width: max-content;
+    }
+
+    .helper-bubble {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 12px;
+      padding: 10px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(31, 111, 91, .22);
+      background: var(--soft-green);
+      color: #164a3e;
+      font-weight: 700;
+    }
+
+    .range-labels {
+      display: grid;
+      grid-template-columns: 7fr 7fr 8fr;
+      gap: 8px;
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .range-labels span {
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(232, 242, 237, .66);
+    }
+
+    .pipe-scroll {
+      position: relative;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      scrollbar-color: var(--line) transparent;
+    }
+
+    .pipe-scroll.has-fade::before,
+    .pipe-scroll.has-fade::after {
+      content: "";
+      position: sticky;
+      z-index: 2;
+      top: 0;
+      width: 18px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .pipe-strip {
+      --pipe-track-height: 235px;
+      display: grid;
+      grid-template-columns: repeat(var(--pipe-count), minmax(44px, 1fr));
+      gap: 7px;
+      align-items: end;
+      min-width: min(100%, calc(var(--pipe-count) * 48px));
+      padding: 10px 6px 2px;
+      border-bottom: 6px solid #604B32;
+      border-radius: 0 0 12px 12px;
+      background:
+        linear-gradient(90deg, rgba(31, 111, 91, .055), transparent 32%, rgba(168, 91, 45, .05) 68%, rgba(31, 111, 91, .045)),
+        rgba(255, 253, 250, .82);
+    }
+
+    .pipe-strip.is-full {
+      min-width: 980px;
+    }
+
+    .pipe-strip.is-compact {
+      --pipe-track-height: 156px;
+      min-width: min(100%, calc(var(--pipe-count) * 38px));
+      gap: 5px;
+      border-bottom-width: 4px;
+    }
+
+    .pipe-cell {
+      display: grid;
+      grid-template-rows: var(--pipe-track-height) auto;
+      gap: 8px;
+      min-width: 0;
+      min-height: calc(var(--pipe-track-height) + 76px);
+      padding: 0 2px 7px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      box-shadow: none;
+      color: var(--ink);
+    }
+
+    .pipe-cell:hover {
+      box-shadow: none;
+    }
+
+    .pipe-track {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      min-width: 0;
+      height: var(--pipe-track-height);
+    }
+
+    .pipe-shaft {
+      position: relative;
+      display: block;
+      width: clamp(22px, 4.3vw, 36px);
+      max-width: 100%;
+      height: calc(var(--pipe-h) * 1%);
+      min-height: 42px;
+      border: 2px solid var(--tube-edge);
+      border-top-width: 0;
+      border-radius: 18px 18px 7px 7px;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, .44), rgba(255, 255, 255, 0) 42%),
+        linear-gradient(180deg, var(--tube-top), var(--tube-bottom));
+      box-shadow: inset -5px 0 0 rgba(92, 64, 34, .12);
+      transform-origin: 50% 100%;
+      transition: transform var(--fast), filter var(--fast), box-shadow var(--fast);
+    }
+
+    .pipe-shaft::before {
+      content: "";
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      top: -6px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--tube-cap);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, .14);
+    }
+
+    .pipe-cell.is-highlight .pipe-shaft,
+    .pipe-cell.is-correct .pipe-shaft,
+    .pipe-cell.is-ghost .pipe-shaft {
+      box-shadow: 0 0 0 5px rgba(31, 111, 91, .14), 0 0 22px rgba(31, 111, 91, .34), inset -5px 0 0 rgba(92, 64, 34, .12);
+      filter: saturate(1.08);
+      transform: translateY(-7px);
+    }
+
+    .pipe-cell.is-terra .pipe-shaft {
+      box-shadow: 0 0 0 5px rgba(168, 91, 45, .16), 0 0 24px rgba(168, 91, 45, .36), inset -5px 0 0 rgba(92, 64, 34, .12);
+      transform: translateY(-7px) rotate(-1deg);
+    }
+
+    .pipe-cell.is-wrong .pipe-shaft {
+      box-shadow: 0 0 0 5px rgba(194, 69, 45, .16), 0 0 22px rgba(194, 69, 45, .34), inset -5px 0 0 rgba(92, 64, 34, .12);
+      animation: wrongShake .3s ease-out;
+    }
+
+    .pipe-label {
+      display: grid;
+      gap: 1px;
+      justify-items: center;
+      min-width: 0;
+      font-weight: 800;
+      line-height: 1.12;
+    }
+
+    .pipe-no {
+      color: var(--muted);
+      font-size: .78rem;
+      font-weight: 700;
+    }
+
+    .pipe-note {
+      color: var(--ink);
+      font-size: .98rem;
+    }
+
+    .pipe-kr {
+      color: var(--green);
+      font-size: 1rem;
+    }
+
+    .pipe-cell.is-terra .pipe-kr,
+    .pipe-cell.is-terra .pipe-note {
+      color: var(--terra);
+    }
+
+    .pipe-cell.is-wrong .pipe-kr,
+    .pipe-cell.is-wrong .pipe-note {
+      color: var(--red);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, .78fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .info-card {
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+    }
+
+    .info-card strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--green);
+      font-size: 1.07rem;
+    }
+
+    .info-card p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .table-card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .table-card table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .92rem;
+    }
+
+    .table-card th,
+    .table-card td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--line);
+      text-align: center;
+    }
+
+    .table-card th {
+      background: var(--soft-green);
+      color: #1C3F36;
+    }
+
+    .table-card tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .finder-layout {
+      display: grid;
+      gap: 14px;
+    }
+
+    .octave-jumps {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 0 0 10px;
+    }
+
+    .piano-board {
+      overflow-x: auto;
+      padding: 8px 2px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255, 255, 255, .88), rgba(251, 252, 250, .82));
+    }
+
+    .piano-inner {
+      --white-w: clamp(48px, 7vw, 64px);
+      --black-w: clamp(30px, 4.6vw, 40px);
+      position: relative;
+      width: calc(22 * var(--white-w));
+      height: 188px;
+    }
+
+    .white-keys {
+      display: flex;
+      height: 100%;
+    }
+
+    .piano-white {
+      position: relative;
+      width: var(--white-w);
+      height: 100%;
+      border: 1px solid #C9D0CC;
+      border-radius: 0 0 13px 13px;
+      background: linear-gradient(180deg, #fff, #F8F8F2);
+      color: var(--ink);
+      box-shadow: inset 0 -10px 16px rgba(35, 46, 39, .05);
+    }
+
+    .piano-white.is-selected {
+      border-color: var(--green);
+      background: linear-gradient(180deg, #fff, #E8F2ED);
+    }
+
+    .piano-white .key-label {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      bottom: 12px;
+      display: grid;
+      gap: 2px;
+      font-size: .8rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .octave-mark {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--soft-green);
+      color: var(--green);
+      font-size: .68rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .black-keys {
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 100%;
+      height: 0;
+    }
+
+    .piano-black {
+      position: absolute;
+      top: 0;
+      width: var(--black-w);
+      height: 112px;
+      padding: 0 2px 10px;
+      border: 1px solid #1D211F;
+      border-radius: 0 0 10px 10px;
+      background: linear-gradient(180deg, #202923, #101512);
+      color: #fff;
+      box-shadow: 0 8px 12px rgba(23, 33, 27, .24);
+    }
+
+    .piano-black.is-selected {
+      border-color: var(--terra);
+      background: linear-gradient(180deg, #A85B2D, #5A2E16);
+      box-shadow: 0 0 0 5px rgba(168, 91, 45, .18);
+    }
+
+    .piano-black .key-label {
+      display: grid;
+      gap: 1px;
+      align-content: end;
+      height: 100%;
+      font-size: .72rem;
+      font-weight: 800;
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: minmax(0, .82fr) minmax(280px, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .result-card {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+    }
+
+    .result-card.is-terra {
+      border-color: rgba(168, 91, 45, .32);
+      background: var(--soft-terra);
+    }
+
+    .result-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.22rem;
+      line-height: 1.25;
+    }
+
+    .result-card p {
+      margin: 0 0 12px;
+      color: var(--muted);
+    }
+
+    .inline-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tilt-demo {
+      width: 100%;
+      max-width: 360px;
+      height: auto;
+      margin: 4px 0 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .55);
+    }
+
+    .tilt-pipe {
+      transform-origin: 152px 90px;
+      animation: tiltPipe 3s ease-in-out infinite;
+    }
+
+    .principle-card {
+      position: sticky;
+      bottom: 12px;
+      z-index: 3;
+      margin-top: 2px;
+      padding: 12px 14px;
+      border: 1px solid rgba(168, 91, 45, .28);
+      border-radius: var(--radius);
+      background: rgba(255, 241, 222, .95);
+      color: #603417;
+      font-weight: 800;
+      box-shadow: 0 8px 18px rgba(35, 46, 39, .08);
+    }
+
+    .quiz-start-grid,
+    .song-grid,
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .choice-card,
+    .song-card,
+    .setting-card {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .choice-card h3,
+    .song-card h3,
+    .setting-card h3 {
+      margin: 0;
+      font-size: 1.16rem;
+      line-height: 1.25;
+    }
+
+    .choice-card p,
+    .song-card p,
+    .setting-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .95rem;
+    }
+
+    .quiz-topline,
+    .song-topline {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(232, 242, 237, .85);
+      color: #164A3E;
+      font-size: .9rem;
+      font-weight: 800;
+    }
+
+    .question-card {
+      display: grid;
+      gap: 10px;
+      justify-items: center;
+      margin-bottom: 14px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      text-align: center;
+    }
+
+    .question-card .prompt {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .question-card .big-note {
+      font-size: clamp(2rem, 6vw, 4rem);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .feedback {
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 10px 0 0;
+      padding: 10px 12px;
+      border-radius: 14px;
+      color: var(--muted);
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .feedback.correct {
+      background: var(--soft-green);
+      color: var(--green);
+    }
+
+    .feedback.wrong {
+      background: #FBE9E4;
+      color: var(--red);
+    }
+
+    .floating-score {
+      animation: floatScore .8s ease-out both;
+    }
+
+    .result-summary {
+      display: grid;
+      gap: 12px;
+      justify-items: center;
+      padding: 28px 18px;
+      text-align: center;
+    }
+
+    .result-summary strong {
+      color: var(--green);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      line-height: 1;
+    }
+
+    .score-wrap {
+      display: grid;
+      gap: 12px;
+    }
+
+    .score-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+    }
+
+    .score-row h3 {
+      margin: 0 auto 0 0;
+      font-size: 1.35rem;
+    }
+
+    .lyric-score {
+      display: grid;
+      gap: 8px;
+      margin: 0 0 14px;
+    }
+
+    .phrase-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .note-chip {
+      display: grid;
+      gap: 1px;
+      min-width: 44px;
+      padding: 8px 7px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--paper);
+      text-align: center;
+      transition: transform var(--fast), border-color var(--fast), background var(--fast), opacity var(--fast);
+    }
+
+    .note-chip .lyric {
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .note-chip .solfege {
+      color: var(--muted);
+      font-size: .78rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .note-chip.is-active {
+      border-color: var(--green);
+      background: var(--soft-green);
+      transform: scale(1.08);
+    }
+
+    .note-chip.is-done {
+      opacity: .48;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(207, 216, 210, .72);
+    }
+
+    .progress-bar span {
+      display: block;
+      width: var(--progress);
+      height: 100%;
+      border-radius: inherit;
+      background: var(--green);
+      transition: width var(--fast);
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--green);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 52px;
+    }
+
+    .switch {
+      position: relative;
+      width: 58px;
+      height: 34px;
+      border: 0;
+      border-radius: 999px;
+      background: #D7DDD8;
+      box-shadow: inset 0 0 0 1px rgba(88, 100, 93, .22);
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 5px rgba(35, 46, 39, .18);
+      transition: transform var(--fast);
+    }
+
+    .switch.is-on {
+      background: var(--green);
+    }
+
+    .switch.is-on::after {
+      transform: translateX(24px);
+    }
+
+    .notice-line {
+      padding: 12px 14px;
+      border: 1px solid rgba(31, 111, 91, .22);
+      border-radius: var(--radius);
+      background: var(--soft-green);
+      color: #164A3E;
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    @keyframes floatScore {
+      0% { opacity: 0; transform: translateY(6px); }
+      20% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-18px); }
+    }
+
+    @keyframes tiltPipe {
+      0%, 48% { transform: rotate(0deg); }
+      56%, 92% { transform: rotate(-13deg) translate(-4px, 2px); }
+      100% { transform: rotate(0deg); }
+    }
+
+    @media (max-width: 899px) {
+      .topbar,
+      .info-grid,
+      .result-grid,
+      .quiz-start-grid,
+      .song-grid,
+      .settings-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .standard-badge {
+        min-width: 0;
+      }
+
+      .quiz-topline,
+      .song-topline {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 699px) {
+      body {
+        padding-bottom: 82px;
+      }
+
+      .app {
+        width: min(100% - 20px, 1160px);
+        padding-top: 10px;
+      }
+
+      .topbar {
+        padding-top: 8px;
+      }
+
+      .tabbar {
+        position: fixed;
+        z-index: 20;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 0;
+        margin: 0;
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--line);
+        background: rgba(251, 252, 250, .96);
+        box-shadow: 0 -10px 28px rgba(35, 46, 39, .12);
+      }
+
+      .tab-button {
+        min-height: 54px;
+        border-radius: 12px;
+        border-color: transparent;
+        font-size: .8rem;
+      }
+
+      .tab-button span {
+        display: block;
+      }
+
+      .chart-wrap {
+        padding: 12px;
+      }
+
+      .mobile-segment {
+        display: block;
+      }
+
+      .range-labels {
+        display: none;
+      }
+
+      .pipe-strip {
+        --pipe-track-height: 250px;
+        min-width: 100%;
+        grid-template-columns: repeat(var(--pipe-count), minmax(54px, 1fr));
+      }
+
+      .pipe-strip.is-full {
+        min-width: 1040px;
+      }
+
+      .pipe-strip.is-compact {
+        --pipe-track-height: 140px;
+        min-width: 840px;
+      }
+
+      .pipe-note {
+        font-size: .9rem;
+      }
+
+      .pipe-kr {
+        font-size: .94rem;
+      }
+
+      .section-head {
+        align-items: stretch;
+      }
+
+      .toolbar {
+        justify-content: flex-start;
+      }
+
+      .segmented {
+        max-width: 100%;
+        overflow-x: auto;
+      }
+
+      .piano-inner {
+        --white-w: 54px;
+        --black-w: 34px;
+      }
+
+      .principle-card {
+        bottom: 86px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>팬플룻 운지법 배우기</h1>
+        <p>22관 C장조 운지 학습 · C4부터 C7까지</p>
+      </div>
+      <div class="standard-badge" aria-label="앱 기준">
+        <strong>팬플룻 도레미</strong>
+        <span>22관 C장조 · A4=440Hz</span>
+        <span>반음은 한 칸 위 관 + 기울이기</span>
+      </div>
+    </header>
+
+    <nav class="tabbar" aria-label="학습 탭">
+      <button class="tab-button" type="button" data-tab="chart" aria-selected="true"><span>🪈 운지표</span></button>
+      <button class="tab-button" type="button" data-tab="finder" aria-selected="false"><span>🔍 음 찾기</span></button>
+      <button class="tab-button" type="button" data-tab="quiz" aria-selected="false"><span>🎯 퀴즈</span></button>
+      <button class="tab-button" type="button" data-tab="songs" aria-selected="false"><span>🎵 곡 연습</span></button>
+      <button class="tab-button" type="button" data-tab="settings" aria-selected="false"><span>⚙️ 설정</span></button>
+    </nav>
+
+    <main>
+      <section class="screen is-active" id="screen-chart" aria-labelledby="chart-title"></section>
+      <section class="screen" id="screen-finder" aria-labelledby="finder-title"></section>
+      <section class="screen" id="screen-quiz" aria-labelledby="quiz-title"></section>
+      <section class="screen" id="screen-songs" aria-labelledby="songs-title"></section>
+      <section class="screen" id="screen-settings" aria-labelledby="settings-title"></section>
+    </main>
+  </div>
+
+  <script>
+    const PIPES = [
+      { no:1,  note:"C4", kr:"도", freq:261.63 },  { no:2,  note:"D4", kr:"레", freq:293.66 },
+      { no:3,  note:"E4", kr:"미", freq:329.63 },  { no:4,  note:"F4", kr:"파", freq:349.23 },
+      { no:5,  note:"G4", kr:"솔", freq:392.00 },  { no:6,  note:"A4", kr:"라", freq:440.00 },
+      { no:7,  note:"B4", kr:"시", freq:493.88 },  { no:8,  note:"C5", kr:"도", freq:523.25 },
+      { no:9,  note:"D5", kr:"레", freq:587.33 },  { no:10, note:"E5", kr:"미", freq:659.25 },
+      { no:11, note:"F5", kr:"파", freq:698.46 },  { no:12, note:"G5", kr:"솔", freq:783.99 },
+      { no:13, note:"A5", kr:"라", freq:880.00 },  { no:14, note:"B5", kr:"시", freq:987.77 },
+      { no:15, note:"C6", kr:"도", freq:1046.50 }, { no:16, note:"D6", kr:"레", freq:1174.66 },
+      { no:17, note:"E6", kr:"미", freq:1318.51 }, { no:18, note:"F6", kr:"파", freq:1396.91 },
+      { no:19, note:"G6", kr:"솔", freq:1567.98 }, { no:20, note:"A6", kr:"라", freq:1760.00 },
+      { no:21, note:"B6", kr:"시", freq:1975.53 }, { no:22, note:"C7", kr:"도", freq:2093.00 }
+    ];
+
+    const SONGS = [
+     { id:"airplane", title:"비행기", level:1, bpm:92,
+       notes:["E4","D4","C4","D4","E4","E4","E4","D4","D4","D4","E4","G4","G4","E4","D4","C4","D4","E4","E4","E4","D4","D4","E4","D4","C4"],
+       lyrics:["떴","다","떴","다","비","행","기","날","아","라","날","아","라","높","이","높","이","날","아","라","우","리","비","행","기"],
+       phraseEnds:[6,12,19,24] },
+     { id:"schoolbell", title:"학교종", level:1, bpm:96,
+       notes:["G4","G4","A4","A4","G4","G4","E4","G4","G4","E4","E4","D4","G4","G4","A4","A4","G4","G4","E4","G4","E4","D4","E4","C4"],
+       lyrics:["학","교","종","이","땡","땡","땡","어","서","모","이","자","선","생","님","이","우","리","를","기","다","리","신","다"],
+       phraseEnds:[6,11,18,23] },
+     { id:"star", title:"작은별", level:2, bpm:88,
+       notes:["C4","C4","G4","G4","A4","A4","G4","F4","F4","E4","E4","D4","D4","C4","G4","G4","F4","F4","E4","E4","D4","G4","G4","F4","F4","E4","E4","D4","C4","C4","G4","G4","A4","A4","G4","F4","F4","E4","E4","D4","D4","C4"],
+       lyrics:["반","짝","반","짝","작","은","별","아","름","답","게","비","치","네","동","쪽","하","늘","에","서","도","서","쪽","하","늘","에","서","도","반","짝","반","짝","작","은","별","아","름","답","게","비","치","네"],
+       phraseEnds:[6,13,20,27,34,41] }
+    ];
+
+    const SEMITONE_RATIO = 1.0594631;
+    const NOTE_KR = { C:"도", D:"레", E:"미", F:"파", G:"솔", A:"라", B:"시" };
+    const LABEL_MODES = ["both", "kr", "abc"];
+    const TABS = ["chart", "finder", "quiz", "songs", "settings"];
+    const RANGE_LABELS = {
+      all: "전체",
+      low: "저음 1-7",
+      mid: "중음 8-14",
+      high: "고음 15-22"
+    };
+
+    const SEMITONES = buildSemitoneData();
+    const WHITE_KEYS = PIPES.map(pipe => ({ type: "white", pipe, note: pipe.note, freq: pipe.freq }));
+    const BLACK_KEYS = SEMITONES.map(item => ({
+      ...item,
+      type: "black",
+      afterWhiteIndex: WHITE_KEYS.findIndex(key => key.note === `${item.base}${item.octave}`)
+    }));
+
+    const state = {
+      tab: "chart",
+      labelMode: "both",
+      mirrored: false,
+      volume: 0.8,
+      chartRange: window.matchMedia("(max-width: 699px)").matches ? "low" : "all",
+      selectedPipeNo: 1,
+      helperVisible: true,
+      finderSelected: { kind: "natural", note: "C4" },
+      quiz: {
+        view: "start",
+        difficulty: null,
+        questions: [],
+        index: 0,
+        score: 0,
+        correct: 0,
+        combo: 0,
+        bestCombo: 0,
+        feedback: null,
+        locked: false,
+        replayCount: 0,
+        timer: null,
+        needAutoPlay: false,
+        highScores: { easy: 0, normal: 0, hard: 0 }
+      },
+      song: {
+        selectedId: null,
+        mode: "listen",
+        index: 0,
+        tempo: 1,
+        playing: false,
+        complete: false,
+        wrongNo: null,
+        startedAt: null,
+        elapsedMs: 0,
+        timers: [],
+        token: 0,
+        previewingId: null
+      }
+    };
+
+    let audioContext = null;
+    const activeVoices = new Set();
+
+    function $(selector, root = document) {
+      return root.querySelector(selector);
+    }
+
+    function $$(selector, root = document) {
+      return Array.from(root.querySelectorAll(selector));
+    }
+
+    function buildSemitoneData() {
+      const defs = [
+        { base: "C", sharp: "C#", flat: "Db", next: "D" },
+        { base: "D", sharp: "D#", flat: "Eb", next: "E" },
+        { base: "F", sharp: "F#", flat: "Gb", next: "G" },
+        { base: "G", sharp: "G#", flat: "Ab", next: "A" },
+        { base: "A", sharp: "A#", flat: "Bb", next: "B" }
+      ];
+      return [4, 5, 6].flatMap(octave => defs.map(def => {
+        const usePipe = PIPES.find(pipe => pipe.note === `${def.next}${octave}`);
+        return {
+          octave,
+          base: def.base,
+          note: `${def.sharp}${octave}`,
+          alt: `${def.flat}${octave}`,
+          label: `${def.sharp}${octave} = ${def.flat}${octave}`,
+          kr: `${NOTE_KR[def.base]}#`,
+          usePipe,
+          freq: Number((usePipe.freq / SEMITONE_RATIO).toFixed(2))
+        };
+      }));
+    }
+
+    function pipeByNo(no) {
+      return PIPES.find(pipe => pipe.no === Number(no));
+    }
+
+    function pipeByNote(note) {
+      return PIPES.find(pipe => pipe.note === note);
+    }
+
+    function semitoneByNote(note) {
+      return SEMITONES.find(item => item.note === note || item.alt === note);
+    }
+
+    function octaveOf(note) {
+      return Number(note.match(/\d$/)?.[0] || 4);
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+
+    function labelModeName() {
+      return { both: "둘다", kr: "도레미", abc: "ABC" }[state.labelMode];
+    }
+
+    function formatPipeName(pipe) {
+      if (state.labelMode === "kr") return pipe.kr;
+      if (state.labelMode === "abc") return pipe.note;
+      return `${pipe.kr} · ${pipe.note}`;
+    }
+
+    function pipeLabelHtml(pipe) {
+      const note = state.labelMode !== "kr" ? `<span class="pipe-note">${pipe.note}</span>` : "";
+      const kr = state.labelMode !== "abc" ? `<span class="pipe-kr">${pipe.kr}</span>` : "";
+      return `
+        <span class="pipe-label">
+          <span class="pipe-no">${pipe.no}번</span>
+          ${note}
+          ${kr}
+        </span>
+      `;
+    }
+
+    function keyLabelHtml(pipe) {
+      if (state.labelMode === "kr") return `<span>${pipe.kr}</span>`;
+      if (state.labelMode === "abc") return `<span>${pipe.note}</span>`;
+      return `<span>${pipe.kr}</span><span>${pipe.note}</span>`;
+    }
+
+    function rangePipes(range, allowedNos) {
+      let pipes = PIPES;
+      if (range === "low") pipes = pipes.filter(pipe => pipe.no <= 7);
+      if (range === "mid") pipes = pipes.filter(pipe => pipe.no >= 8 && pipe.no <= 14);
+      if (range === "high") pipes = pipes.filter(pipe => pipe.no >= 15);
+      if (allowedNos?.length) pipes = pipes.filter(pipe => allowedNos.includes(pipe.no));
+      return state.mirrored ? [...pipes].reverse() : [...pipes];
+    }
+
+    function pipeHeight(pipe) {
+      const minFreq = PIPES[0].freq;
+      const maxFreq = PIPES[PIPES.length - 1].freq;
+      const raw = (minFreq / pipe.freq) * 100;
+      const minRaw = (minFreq / maxFreq) * 100;
+      return 30 + ((raw - minRaw) / (100 - minRaw)) * 70;
+    }
+
+    function createNoiseBuffer(ctx, duration) {
+      const length = Math.max(1, Math.floor(ctx.sampleRate * duration));
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i += 1) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      return buffer;
+    }
+
+    function ensureAudioContext() {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      return audioContext;
+    }
+
+    function unlockAudio() {
+      const ctx = ensureAudioContext();
+      if (ctx.state === "suspended") {
+        ctx.resume();
+      }
+    }
+
+    function playTone(freq, dur = 0.9, vol = state.volume) {
+      const ctx = ensureAudioContext();
+      if (ctx.state === "suspended") {
+        ctx.resume();
+      }
+
+      const now = ctx.currentTime;
+      const duration = Math.max(.18, dur);
+      const master = ctx.createGain();
+      const safeVolume = Math.max(0, Math.min(1, vol)) * (freq >= 1000 ? .8 : 1);
+      const peak = safeVolume;
+      const sustain = peak * .75;
+      const releaseStart = Math.max(now + .1, now + duration - .2);
+      const voiceNodes = [];
+
+      master.gain.setValueAtTime(0, now);
+      master.gain.linearRampToValueAtTime(peak, now + .03);
+      master.gain.linearRampToValueAtTime(sustain, now + .08);
+      master.gain.setValueAtTime(sustain, releaseStart);
+      master.gain.linearRampToValueAtTime(0, now + duration);
+      master.connect(ctx.destination);
+
+      const lfo = ctx.createOscillator();
+      const lfoDepth = ctx.createGain();
+      lfo.type = "sine";
+      lfo.frequency.setValueAtTime(5, now);
+      lfoDepth.gain.setValueAtTime(0, now);
+      lfoDepth.gain.setValueAtTime(0, now + .25);
+      lfoDepth.gain.linearRampToValueAtTime(4, now + .5);
+      lfo.connect(lfoDepth);
+      voiceNodes.push(lfo, lfoDepth);
+
+      const fundamental = ctx.createOscillator();
+      const fundamentalGain = ctx.createGain();
+      fundamental.type = "sine";
+      fundamental.frequency.setValueAtTime(freq, now);
+      fundamentalGain.gain.setValueAtTime(.55, now);
+      lfoDepth.connect(fundamental.detune);
+      fundamental.connect(fundamentalGain).connect(master);
+      voiceNodes.push(fundamental, fundamentalGain);
+
+      const third = ctx.createOscillator();
+      const thirdGain = ctx.createGain();
+      third.type = "sine";
+      third.frequency.setValueAtTime(freq * 3, now);
+      thirdGain.gain.setValueAtTime(.07, now);
+      lfoDepth.connect(third.detune);
+      third.connect(thirdGain).connect(master);
+      voiceNodes.push(third, thirdGain);
+
+      const breath = ctx.createBufferSource();
+      const breathFilter = ctx.createBiquadFilter();
+      const breathGain = ctx.createGain();
+      breath.buffer = createNoiseBuffer(ctx, duration + .05);
+      breathFilter.type = "bandpass";
+      breathFilter.frequency.setValueAtTime(freq, now);
+      breathFilter.Q.setValueAtTime(12, now);
+      breathGain.gain.setValueAtTime(.05, now);
+      breath.connect(breathFilter).connect(breathGain).connect(master);
+      voiceNodes.push(breath, breathFilter, breathGain);
+
+      const attack = ctx.createBufferSource();
+      const attackFilter = ctx.createBiquadFilter();
+      const attackGain = ctx.createGain();
+      attack.buffer = createNoiseBuffer(ctx, .12);
+      attackFilter.type = "bandpass";
+      attackFilter.frequency.setValueAtTime(freq * 2, now);
+      attackFilter.Q.setValueAtTime(4, now);
+      attackGain.gain.setValueAtTime(.18, now);
+      attackGain.gain.linearRampToValueAtTime(0, now + .08);
+      attack.connect(attackFilter).connect(attackGain).connect(master);
+      voiceNodes.push(attack, attackFilter, attackGain);
+
+      const voice = {
+        master,
+        nodes: voiceNodes,
+        stop() {
+          const t = ctx.currentTime;
+          try {
+            master.gain.cancelScheduledValues(t);
+            master.gain.setValueAtTime(master.gain.value, t);
+            master.gain.linearRampToValueAtTime(0, t + .04);
+          } catch (error) {
+            master.gain.setValueAtTime(0, t);
+          }
+          window.setTimeout(() => disconnectVoice(voice), 90);
+        }
+      };
+
+      activeVoices.add(voice);
+
+      [fundamental, third, breath, attack, lfo].forEach(node => node.start(now));
+      [fundamental, third, breath, attack, lfo].forEach(node => {
+        try {
+          node.stop(now + duration + .05);
+        } catch (error) {
+          // 이미 정지된 오디오 노드는 정리 단계에서 무시합니다.
+        }
+      });
+
+      window.setTimeout(() => disconnectVoice(voice), (duration + .18) * 1000);
+    }
+
+    function disconnectVoice(voice) {
+      if (!activeVoices.has(voice)) return;
+      activeVoices.delete(voice);
+      [voice.master, ...voice.nodes].forEach(node => {
+        try {
+          node.disconnect();
+        } catch (error) {
+          // 연결이 이미 끊긴 노드는 그대로 둡니다.
+        }
+      });
+    }
+
+    function stopAllAudio() {
+      activeVoices.forEach(voice => voice.stop());
+    }
+
+    function renderPipeChart(target, options = {}) {
+      const root = typeof target === "string" ? document.getElementById(target) : target;
+      if (!root) return;
+
+      const range = options.range || "all";
+      const pipes = rangePipes(range, options.allowedNos);
+      const isFull = range === "all" && !options.allowedNos;
+      const scrollClass = isFull ? "has-fade" : "";
+      const stripClass = [
+        "pipe-strip",
+        isFull ? "is-full" : "",
+        options.compact ? "is-compact" : ""
+      ].join(" ");
+
+      const pipeButtons = pipes.map(pipe => {
+        const classes = ["pipe-cell"];
+        if (pipe.no === options.highlightNo) classes.push(options.highlightAccent === "terra" ? "is-terra" : "is-highlight");
+        if (pipe.no === options.correctNo) classes.push("is-correct");
+        if (pipe.no === options.wrongNo) classes.push("is-wrong");
+        if (pipe.no === options.ghostNo) classes.push("is-ghost");
+        return `
+          <button class="${classes.join(" ")}" type="button" data-pipe-no="${pipe.no}" style="--pipe-h:${pipeHeight(pipe).toFixed(2)}" aria-label="${pipe.no}번 관, ${pipe.kr}, ${pipe.note}">
+            <span class="pipe-track"><span class="pipe-shaft" aria-hidden="true"></span></span>
+            ${pipeLabelHtml(pipe)}
+          </button>
+        `;
+      }).join("");
+
+      root.innerHTML = `
+        <div class="pipe-scroll ${scrollClass}">
+          <div class="${stripClass}" style="--pipe-count:${Math.max(1, pipes.length)}">
+            ${pipeButtons}
+          </div>
+        </div>
+      `;
+
+      $$(".pipe-cell", root).forEach(button => {
+        button.addEventListener("click", () => {
+          const pipe = pipeByNo(button.dataset.pipeNo);
+          if (options.onPipe) options.onPipe(pipe, button);
+        });
+      });
+    }
+
+    function renderChart() {
+      const screen = $("#screen-chart");
+      const selected = pipeByNo(state.selectedPipeNo);
+      screen.innerHTML = `
+        <div class="section-head">
+          <div>
+            <h2 id="chart-title">운지표</h2>
+            <p>가장 긴 1번 관 C4에서 가장 짧은 22번 관 C7까지 이어집니다.</p>
+          </div>
+          <div class="toolbar">
+            <button class="action-button" type="button" id="labelCycle" aria-label="라벨 표시 방식 바꾸기">라벨: ${labelModeName()}</button>
+            <button class="action-button ${state.mirrored ? "primary" : ""}" type="button" id="mirrorToggle" aria-pressed="${state.mirrored}" aria-label="좌우 반전">↔ 좌우 반전</button>
+            <button class="icon-button" type="button" id="mirrorInfo" aria-label="좌우 반전 설명">ⓘ</button>
+          </div>
+        </div>
+        <section class="panel chart-wrap">
+          <div class="mobile-segment" aria-label="모바일 관 구간 선택">
+            <div class="segmented">
+              ${Object.entries(RANGE_LABELS).map(([range, label]) => `
+                <button type="button" class="${state.chartRange === range ? "is-active" : ""}" data-chart-range="${range}">${label}</button>
+              `).join("")}
+            </div>
+          </div>
+          ${state.helperVisible ? `<div class="helper-bubble">관을 눌러 소리를 들어보세요 👆</div>` : ""}
+          ${state.chartRange === "all" ? `
+            <div class="range-labels" aria-hidden="true">
+              <span>낮은음 · 1-7번</span>
+              <span>가운데음 · 8-14번</span>
+              <span>높은음 · 15-22번</span>
+            </div>
+          ` : ""}
+          <div id="mainPipeChart"></div>
+          <div class="info-grid">
+            <div class="info-card" aria-live="polite">
+              <strong>${selected.no}번 관 · ${selected.note} · ${selected.kr}</strong>
+              <p>${selected.freq.toFixed(2)}Hz · ${octaveOf(selected.note)}옥타브 · ${selected.no === 22 ? "가장 높은 도" : selected.no === 1 ? "가장 낮은 도" : "자연음 관"}</p>
+            </div>
+            <div class="info-card">
+              <strong>반음 원리</strong>
+              <p>C#4는 2번 D4 관을 불면서 악기를 입술 쪽으로 기울여 반음 낮춥니다.</p>
+            </div>
+          </div>
+        </section>
+      `;
+
+      renderPipeChart("mainPipeChart", {
+        range: state.chartRange,
+        highlightNo: state.selectedPipeNo,
+        onPipe(pipe) {
+          state.selectedPipeNo = pipe.no;
+          state.helperVisible = false;
+          playTone(pipe.freq);
+          renderChart();
+        }
+      });
+
+      $("#labelCycle").addEventListener("click", cycleLabelMode);
+      $("#mirrorToggle").addEventListener("click", () => {
+        state.mirrored = !state.mirrored;
+        renderAll();
+      });
+      $("#mirrorInfo").addEventListener("click", () => {
+        window.alert("내 악기를 잡는 방향에 맞춰 보세요.");
+      });
+      $$("[data-chart-range]").forEach(button => {
+        button.addEventListener("click", () => {
+          state.chartRange = button.dataset.chartRange;
+          renderChart();
+        });
+      });
+    }
+
+    function renderFinder() {
+      const screen = $("#screen-finder");
+      const selected = getFinderSelected();
+      const highlightNo = selected.kind === "natural" ? selected.pipe.no : selected.usePipe.no;
+      const isSemi = selected.kind === "semi";
+      screen.innerHTML = `
+        <div class="section-head">
+          <div>
+            <h2 id="finder-title">음 찾기</h2>
+            <p>악보에서 본 음을 고르면 사용할 관과 부는 방법이 나옵니다.</p>
+          </div>
+          <div class="octave-jumps" aria-label="옥타브 이동">
+            <button class="chip-button" type="button" data-octave="4">4옥타브</button>
+            <button class="chip-button" type="button" data-octave="5">5옥타브</button>
+            <button class="chip-button" type="button" data-octave="6">6옥타브</button>
+            <button class="chip-button" type="button" data-octave="7">7옥타브</button>
+          </div>
+        </div>
+        <div class="finder-layout">
+          <div class="piano-board" id="pianoBoard" aria-label="C4부터 C7까지 피아노 건반">
+            <div class="piano-inner">
+              <div class="white-keys">
+                ${WHITE_KEYS.map((key, index) => `
+                  <button class="piano-white ${selected.kind === "natural" && selected.pipe.note === key.note ? "is-selected" : ""}" type="button" data-note="${key.note}" data-kind="natural" aria-label="${key.pipe.kr}, ${key.note}">
+                    ${key.note.startsWith("C") ? `<span class="octave-mark">${octaveOf(key.note)}옥타브</span>` : ""}
+                    <span class="key-label">${keyLabelHtml(key.pipe)}</span>
+                  </button>
+                `).join("")}
+              </div>
+              <div class="black-keys">
+                ${BLACK_KEYS.map(key => `
+                  <button class="piano-black ${selected.kind === "semi" && selected.note === key.note ? "is-selected" : ""}" type="button" data-note="${key.note}" data-kind="semi" style="left: calc(${key.afterWhiteIndex + 1} * var(--white-w) - var(--black-w) / 2)" aria-label="${key.label}">
+                    <span class="key-label"><span>${key.note.replace(/\d$/, "")}</span><span>${key.alt.replace(/\d$/, "")}</span></span>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+          <div class="result-grid">
+            <div class="result-card ${isSemi ? "is-terra" : ""}" aria-live="polite">
+              ${renderFinderResult(selected)}
+            </div>
+            <div class="panel chart-wrap">
+              <div id="finderPipeChart"></div>
+            </div>
+          </div>
+          <div class="principle-card">반음 공식 - 목표음보다 반음 높은 관 + 기울이기 (예: F#5 → 12번 G5 관)</div>
+        </div>
+      `;
+
+      renderPipeChart("finderPipeChart", {
+        compact: true,
+        highlightNo,
+        highlightAccent: isSemi ? "terra" : "green",
+        onPipe(pipe) {
+          playTone(pipe.freq, .65);
+        }
+      });
+
+      $$("#pianoBoard button[data-note]").forEach(button => {
+        button.addEventListener("click", () => {
+          const note = button.dataset.note;
+          if (button.dataset.kind === "semi") {
+            const semi = semitoneByNote(note);
+            state.finderSelected = { kind: "semi", note: semi.note };
+            playTone(semi.freq, .8);
+          } else {
+            const pipe = pipeByNote(note);
+            state.finderSelected = { kind: "natural", note: pipe.note };
+            playTone(pipe.freq, .8);
+          }
+          renderFinder();
+        });
+      });
+
+      $$("[data-octave]").forEach(button => {
+        button.addEventListener("click", () => scrollPianoToOctave(button.dataset.octave));
+      });
+
+      $$("#screen-finder [data-play-finder]").forEach(button => {
+        button.addEventListener("click", () => {
+          const action = button.dataset.playFinder;
+          if (action === "natural") playTone(selected.pipe.freq);
+          if (action === "original") playTone(selected.usePipe.freq);
+          if (action === "tilted") playTone(selected.freq);
+        });
+      });
+    }
+
+    function getFinderSelected() {
+      if (state.finderSelected.kind === "semi") {
+        const semi = semitoneByNote(state.finderSelected.note);
+        return { kind: "semi", ...semi };
+      }
+      const pipe = pipeByNote(state.finderSelected.note) || PIPES[0];
+      return { kind: "natural", pipe };
+    }
+
+    function renderFinderResult(selected) {
+      if (selected.kind === "natural") {
+        return `
+          <h3>🪈 ${selected.pipe.no}번 관 · ${formatPipeName(selected.pipe)}</h3>
+          <p>${selected.pipe.freq.toFixed(2)}Hz - 그냥 불면 됩니다.</p>
+          <div class="inline-actions">
+            <button class="action-button primary" type="button" data-play-finder="natural">▶ 소리 듣기</button>
+          </div>
+        `;
+      }
+
+      return `
+        <h3>🪈 ${selected.usePipe.no}번 관(${selected.usePipe.note})을 불면서</h3>
+        <p>악기를 입술 쪽으로 기울여 반음 낮추기 · ${selected.label}</p>
+        ${tiltSvg()}
+        <div class="inline-actions">
+          <button class="action-button" type="button" data-play-finder="original">▶ 원래 관 소리 ${selected.usePipe.note}</button>
+          <button class="action-button terra" type="button" data-play-finder="tilted">▶ 기울인 소리 ${selected.note}</button>
+        </div>
+      `;
+    }
+
+    function tiltSvg() {
+      return `
+        <svg class="tilt-demo" viewBox="0 0 360 150" role="img" aria-label="팬플룻 기울임 예시">
+          <rect x="0" y="0" width="360" height="150" rx="18" fill="#fff8ed"/>
+          <text x="74" y="24" font-size="13" font-weight="700" fill="#58645D" text-anchor="middle">보통</text>
+          <text x="250" y="24" font-size="13" font-weight="700" fill="#A85B2D" text-anchor="middle">기울임</text>
+          <path d="M42 78 C54 60 82 60 95 78 C82 88 55 88 42 78Z" fill="#C47C64"/>
+          <rect x="118" y="54" width="25" height="74" rx="12" fill="#E8D3A5" stroke="#9B7545" stroke-width="3"/>
+          <ellipse cx="130.5" cy="54" rx="13" ry="5" fill="#6C4F2D"/>
+          <g class="tilt-pipe">
+            <path d="M214 78 C226 60 254 60 267 78 C254 88 227 88 214 78Z" fill="#C47C64"/>
+            <rect x="288" y="54" width="25" height="74" rx="12" fill="#E8D3A5" stroke="#9B7545" stroke-width="3"/>
+            <ellipse cx="300.5" cy="54" rx="13" ry="5" fill="#6C4F2D"/>
+          </g>
+          <path d="M145 82 L177 82" stroke="#1F6F5B" stroke-width="3" stroke-linecap="round"/>
+          <path d="M276 82 C286 78 292 73 298 63" stroke="#A85B2D" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    function scrollPianoToOctave(octave) {
+      const board = $("#pianoBoard");
+      const firstKey = WHITE_KEYS.findIndex(key => key.note === `C${octave}`);
+      if (!board || firstKey < 0) return;
+      const keyWidth = board.querySelector(".piano-white")?.getBoundingClientRect().width || 54;
+      board.scrollTo({ left: Math.max(0, firstKey * keyWidth - 10), behavior: "smooth" });
+    }
+
+    function renderQuiz() {
+      const screen = $("#screen-quiz");
+      if (state.quiz.view === "start") {
+        renderQuizStart(screen);
+        return;
+      }
+      if (state.quiz.view === "result") {
+        renderQuizResult(screen);
+        return;
+      }
+      renderQuizPlay(screen);
+    }
+
+    function renderQuizStart(screen) {
+      screen.innerHTML = `
+        <div class="section-head">
+          <div>
+            <h2 id="quiz-title">퀴즈</h2>
+            <p>한 세트는 10문제입니다. 틀려도 감점은 없습니다.</p>
+          </div>
+        </div>
+        <div class="quiz-start-grid">
+          ${quizDifficultyCard("easy", "🌱 쉬움", "4옥타브 자연음 7개만 크게 보여줍니다.")}
+          ${quizDifficultyCard("normal", "🌿 보통", "22관 전체 자연음을 보고 듣고 맞힙니다.")}
+          ${quizDifficultyCard("hard", "🌳 어려움", "듣고 맞히기와 반음 문제가 함께 나옵니다.")}
+        </div>
+      `;
+      $$("[data-start-quiz]").forEach(button => {
+        button.addEventListener("click", () => startQuiz(button.dataset.startQuiz));
+      });
+    }
+
+    function quizDifficultyCard(id, title, body) {
+      const high = state.quiz.highScores[id] || 0;
+      return `
+        <article class="choice-card">
+          <h3>${title}</h3>
+          <p>${body}</p>
+          <span class="status-pill">이번 접속 최고 ${high}점</span>
+          <button class="action-button primary" type="button" data-start-quiz="${id}">시작하기</button>
+        </article>
+      `;
+    }
+
+    function startQuiz(difficulty) {
+      clearQuizTimer();
+      const questions = [];
+      let lastNo = null;
+      for (let i = 0; i < 10; i += 1) {
+        const question = makeQuestion(difficulty, lastNo);
+        questions.push(question);
+        lastNo = question.answerNo;
+      }
+      state.quiz = {
+        ...state.quiz,
+        view: "playing",
+        difficulty,
+        questions,
+        index: 0,
+        score: 0,
+        correct: 0,
+        combo: 0,
+        bestCombo: 0,
+        feedback: null,
+        locked: false,
+        replayCount: 0,
+        timer: null,
+        needAutoPlay: questions[0]?.type === "listen"
+      };
+      renderQuiz();
+    }
+
+    function makeQuestion(difficulty, lastNo) {
+      if (difficulty === "hard" && Math.random() < .3) {
+        const choices = SEMITONES.filter(item => item.usePipe.no !== lastNo);
+        const semi = randomItem(choices);
+        return {
+          type: "semi",
+          answerNo: semi.usePipe.no,
+          freq: semi.freq,
+          display: semi.label,
+          pipe: semi.usePipe,
+          semi
+        };
+      }
+
+      const pool = difficulty === "easy" ? PIPES.filter(pipe => pipe.no <= 7) : PIPES;
+      const choices = pool.filter(pipe => pipe.no !== lastNo);
+      const pipe = randomItem(choices);
+      const type = difficulty === "easy" ? "see" : (Math.random() < (difficulty === "hard" ? .45 : .35) ? "listen" : "see");
+      return {
+        type,
+        answerNo: pipe.no,
+        freq: pipe.freq,
+        display: `${pipe.kr} · ${pipe.note}`,
+        pipe
+      };
+    }
+
+    function randomItem(items) {
+      return items[Math.floor(Math.random() * items.length)];
+    }
+
+    function renderQuizPlay(screen) {
+      const question = state.quiz.questions[state.quiz.index];
+      const progress = `${state.quiz.index + 1}/10`;
+      const allowedNos = state.quiz.difficulty === "easy" ? PIPES.filter(pipe => pipe.no <= 7).map(pipe => pipe.no) : null;
+      const feedback = state.quiz.feedback;
+
+      screen.innerHTML = `
+        <div class="quiz-topline">
+          <div class="status-row">
+            <span class="status-pill">${difficultyName(state.quiz.difficulty)}</span>
+            <span class="status-pill">진행 ${progress}</span>
+            <span class="status-pill">점수 ${state.quiz.score}</span>
+            <span class="status-pill">콤보 ${state.quiz.combo}</span>
+          </div>
+          <button class="action-button" type="button" id="quitQuiz">난이도 바꾸기</button>
+        </div>
+        <div class="question-card">
+          ${renderQuestionPrompt(question)}
+        </div>
+        <section class="panel chart-wrap">
+          <div id="quizPipeChart"></div>
+          <div class="feedback ${feedback?.kind === "correct" ? "correct" : feedback?.kind === "wrong" ? "wrong" : ""}" aria-live="polite">
+            ${renderQuizFeedback(question)}
+          </div>
+        </section>
+      `;
+
+      renderPipeChart("quizPipeChart", {
+        range: state.quiz.difficulty === "easy" ? "low" : "all",
+        allowedNos,
+        correctNo: feedback?.correctNo,
+        wrongNo: feedback?.kind === "wrong" ? feedback.pickedNo : null,
+        highlightNo: feedback?.kind === "correct" ? feedback.correctNo : null,
+        highlightAccent: question.type === "semi" ? "terra" : "green",
+        onPipe(pipe) {
+          answerQuiz(pipe.no);
+        }
+      });
+
+      $("#quitQuiz").addEventListener("click", () => {
+        clearQuizTimer();
+        state.quiz.view = "start";
+        renderQuiz();
+      });
+
+      const listenButton = $("#listenAgain");
+      if (listenButton) {
+        listenButton.addEventListener("click", () => {
+          if (state.quiz.replayCount >= 3) return;
+          state.quiz.replayCount += 1;
+          playTone(question.freq, .85);
+          renderQuiz();
+        });
+      }
+
+      if (state.quiz.needAutoPlay) {
+        state.quiz.needAutoPlay = false;
+        window.setTimeout(() => playTone(question.freq, .85), 120);
+      }
+    }
+
+    function renderQuestionPrompt(question) {
+      if (question.type === "listen") {
+        return `
+          <div class="prompt">소리를 듣고 관을 골라 보세요.</div>
+          <button class="action-button primary" type="button" id="listenAgain" ${state.quiz.replayCount >= 3 ? "disabled" : ""}>▶ 다시 듣기 (${3 - state.quiz.replayCount}회)</button>
+        `;
+      }
+      if (question.type === "semi") {
+        return `
+          <div class="prompt">이 반음을 불려면 몇 번 관을 잡을까요?</div>
+          <div class="big-note">${question.display}</div>
+          <div class="prompt">기울여서 반음 낮추는 문제입니다.</div>
+        `;
+      }
+      return `
+        <div class="prompt">아래 운지표에서 정답 관을 터치하세요.</div>
+        <div class="big-note">${question.display}</div>
+      `;
+    }
+
+    function renderQuizFeedback(question) {
+      const feedback = state.quiz.feedback;
+      if (!feedback) {
+        return question.type === "semi" ? "한 칸 위 자연음 관을 떠올려 보세요." : "정답 관을 눌러 보세요.";
+      }
+      if (feedback.kind === "correct") {
+        const combo = state.quiz.combo >= 3 ? `<span>🔥 ${state.quiz.combo}연속!</span>` : "";
+        return `<span class="floating-score">+${feedback.points}점</span><span>${question.type === "semi" ? "맞아요. 기울여서 반음 낮추기!" : "좋아요!"}</span>${combo}`;
+      }
+      return `정답은 ${feedback.correctNo}번 관입니다. 정답 소리를 들려드릴게요.`;
+    }
+
+    function answerQuiz(no) {
+      if (state.quiz.locked || state.quiz.view !== "playing") return;
+      const question = state.quiz.questions[state.quiz.index];
+      const isCorrect = Number(no) === question.answerNo;
+      state.quiz.locked = true;
+
+      if (isCorrect) {
+        const points = 10 + state.quiz.combo * 2;
+        state.quiz.score += points;
+        state.quiz.correct += 1;
+        state.quiz.combo += 1;
+        state.quiz.bestCombo = Math.max(state.quiz.bestCombo, state.quiz.combo);
+        state.quiz.feedback = { kind: "correct", pickedNo: no, correctNo: question.answerNo, points };
+        playTone(question.freq, .75);
+        state.quiz.timer = window.setTimeout(advanceQuiz, 820);
+      } else {
+        state.quiz.combo = 0;
+        state.quiz.feedback = { kind: "wrong", pickedNo: no, correctNo: question.answerNo };
+        playTone(question.freq, .9);
+        state.quiz.timer = window.setTimeout(advanceQuiz, 1500);
+      }
+      renderQuiz();
+    }
+
+    function advanceQuiz() {
+      clearQuizTimer();
+      state.quiz.index += 1;
+      state.quiz.feedback = null;
+      state.quiz.locked = false;
+      state.quiz.replayCount = 0;
+      if (state.quiz.index >= state.quiz.questions.length) {
+        finishQuiz();
+        return;
+      }
+      state.quiz.needAutoPlay = state.quiz.questions[state.quiz.index].type === "listen";
+      renderQuiz();
+    }
+
+    function finishQuiz() {
+      const difficulty = state.quiz.difficulty;
+      state.quiz.highScores[difficulty] = Math.max(state.quiz.highScores[difficulty] || 0, state.quiz.score);
+      state.quiz.view = "result";
+      renderQuiz();
+    }
+
+    function renderQuizResult(screen) {
+      const correct = state.quiz.correct;
+      const message = correct >= 9 ? "완벽해요! 💯" : correct >= 6 ? "잘하고 있어요 😀" : "조금만 더! 💪";
+      screen.innerHTML = `
+        <div class="panel result-summary">
+          <h2 id="quiz-title">${message}</h2>
+          <strong>${state.quiz.score}점</strong>
+          <p>${correct}/10 정답 · 최고 연속 ${state.quiz.bestCombo}회 · 이번 접속 최고 ${state.quiz.highScores[state.quiz.difficulty]}점</p>
+          <div class="inline-actions">
+            <button class="action-button primary" type="button" id="retryQuiz">같은 난이도 다시</button>
+            <button class="action-button" type="button" id="changeQuiz">난이도 바꾸기</button>
+          </div>
+        </div>
+      `;
+      $("#retryQuiz").addEventListener("click", () => startQuiz(state.quiz.difficulty));
+      $("#changeQuiz").addEventListener("click", () => {
+        state.quiz.view = "start";
+        renderQuiz();
+      });
+    }
+
+    function clearQuizTimer() {
+      if (state.quiz.timer) {
+        window.clearTimeout(state.quiz.timer);
+        state.quiz.timer = null;
+      }
+    }
+
+    function difficultyName(difficulty) {
+      return { easy: "쉬움", normal: "보통", hard: "어려움" }[difficulty] || "퀴즈";
+    }
+
+    function renderSongs() {
+      const screen = $("#screen-songs");
+      if (!state.song.selectedId) {
+        renderSongList(screen);
+        return;
+      }
+      renderSongDetail(screen);
+    }
+
+    function renderSongList(screen) {
+      screen.innerHTML = `
+        <div class="section-head">
+          <div>
+            <h2 id="songs-title">곡 연습</h2>
+            <p>듣기 모드로 익히고, 따라하기 모드로 관 위치를 연결합니다.</p>
+          </div>
+        </div>
+        <div class="song-grid">
+          ${SONGS.map(song => `
+            <article class="song-card">
+              <h3>${song.title}</h3>
+              <p>난이도 ${"★".repeat(song.level)} · ${songRangeText(song)} · ${song.notes.length}음</p>
+              <div class="inline-actions">
+                <button class="action-button" type="button" data-preview-song="${song.id}">${state.song.previewingId === song.id ? "■ 미리듣기 중" : "▶ 미리듣기 5초"}</button>
+                <button class="action-button primary" type="button" data-open-song="${song.id}">연습하기</button>
+              </div>
+            </article>
+          `).join("")}
+        </div>
+      `;
+      $$("[data-preview-song]").forEach(button => {
+        button.addEventListener("click", () => previewSong(button.dataset.previewSong));
+      });
+      $$("[data-open-song]").forEach(button => {
+        button.addEventListener("click", () => {
+          stopSongPlayback(false);
+          state.song.selectedId = button.dataset.openSong;
+          state.song.mode = "listen";
+          state.song.index = 0;
+          state.song.complete = false;
+          renderSongs();
+        });
+      });
+    }
+
+    function songRangeText(song) {
+      const numbers = song.notes.map(note => pipeByNote(note).no);
+      const minPipe = pipeByNo(Math.min(...numbers));
+      const maxPipe = pipeByNo(Math.max(...numbers));
+      return `${minPipe.kr}~${maxPipe.kr} (${minPipe.note}~${maxPipe.note})`;
+    }
+
+    function previewSong(songId) {
+      stopSongPlayback(false);
+      const song = SONGS.find(item => item.id === songId);
+      if (!song) return;
+      state.song.previewingId = songId;
+      let elapsed = 0;
+      const beat = 60 / song.bpm;
+      song.notes.some((note, index) => {
+        const duration = song.phraseEnds.includes(index) ? beat * 2 : beat;
+        const wait = duration + (song.phraseEnds.includes(index) ? beat * .5 : 0);
+        if (elapsed >= 5) return true;
+        const timer = window.setTimeout(() => {
+          playTone(pipeByNote(note).freq, Math.min(.9, duration * .9));
+        }, elapsed * 1000);
+        state.song.timers.push(timer);
+        elapsed += wait;
+        return false;
+      });
+      const endTimer = window.setTimeout(() => {
+        state.song.previewingId = null;
+        state.song.timers = [];
+        renderSongs();
+      }, Math.min(5200, (elapsed + .2) * 1000));
+      state.song.timers.push(endTimer);
+      renderSongs();
+    }
+
+    function renderSongDetail(screen) {
+      const song = currentSong();
+      const currentNote = song.notes[state.song.index] || song.notes[song.notes.length - 1];
+      const currentPipe = pipeByNote(currentNote);
+      const progress = Math.round((state.song.index / song.notes.length) * 100);
+      screen.innerHTML = `
+        <div class="song-topline">
+          <div class="status-row">
+            <button class="action-button" type="button" id="backToSongs">곡 선택</button>
+            <span class="status-pill">${song.title}</span>
+            <span class="status-pill">${state.song.index}/${song.notes.length}</span>
+          </div>
+          <div class="toolbar">
+            <div class="segmented" aria-label="곡 연습 모드">
+              <button type="button" class="${state.song.mode === "listen" ? "is-active" : ""}" data-song-mode="listen">듣기 모드</button>
+              <button type="button" class="${state.song.mode === "practice" ? "is-active" : ""}" data-song-mode="practice">따라하기 모드</button>
+            </div>
+          </div>
+        </div>
+        <div class="score-wrap">
+          <div class="score-row">
+            <h3 id="songs-title">${song.title}</h3>
+            <label class="slider-row" style="min-width:min(280px,100%)">
+              <span>템포 ${state.song.tempo.toFixed(1)}×</span>
+              <input id="tempoSlider" type="range" min="0.5" max="1.2" step="0.1" value="${state.song.tempo}" aria-label="곡 템포">
+            </label>
+          </div>
+          <div class="progress-bar" aria-label="곡 진행률"><span style="--progress:${progress}%"></span></div>
+          <div class="lyric-score" aria-live="polite">${renderSongChips(song)}</div>
+          ${state.song.complete ? `
+            <div class="notice-line">🎉 끝까지 연주했어요. 소요 시간 ${formatElapsed(state.song.elapsedMs)}</div>
+          ` : ""}
+          <div class="inline-actions">
+            ${state.song.mode === "listen" ? `
+              <button class="action-button primary" type="button" id="toggleSongPlay">${state.song.playing ? "⏸ 일시정지" : "▶ 재생"}</button>
+            ` : `
+              <span class="status-pill">현재 음: ${currentPipe.no}번 · ${formatPipeName(currentPipe)}</span>
+            `}
+            <button class="action-button" type="button" id="resetSong">⏮ 처음부터</button>
+          </div>
+          <section class="panel chart-wrap">
+            <div id="songPipeChart"></div>
+          </section>
+        </div>
+      `;
+
+      renderPipeChart("songPipeChart", {
+        compact: true,
+        ghostNo: state.song.complete ? null : currentPipe.no,
+        wrongNo: state.song.wrongNo,
+        onPipe(pipe) {
+          if (state.song.mode === "practice") {
+            handlePracticePipe(pipe);
+          } else {
+            playTone(pipe.freq, .65);
+          }
+        }
+      });
+
+      $("#backToSongs").addEventListener("click", () => {
+        stopSongPlayback(false);
+        state.song.selectedId = null;
+        renderSongs();
+      });
+      $$("[data-song-mode]").forEach(button => {
+        button.addEventListener("click", () => {
+          setSongMode(button.dataset.songMode);
+        });
+      });
+      $("#tempoSlider").addEventListener("input", event => {
+        state.song.tempo = Number(event.target.value);
+        if (state.song.playing) {
+          const index = state.song.index;
+          stopSongTimers();
+          state.song.index = index;
+          startSongPlayback();
+        } else {
+          renderSongs();
+        }
+      });
+      $("#resetSong").addEventListener("click", resetSong);
+      const playButton = $("#toggleSongPlay");
+      if (playButton) {
+        playButton.addEventListener("click", () => {
+          if (state.song.playing) {
+            pauseSongPlayback();
+          } else {
+            startSongPlayback();
+          }
+        });
+      }
+    }
+
+    function currentSong() {
+      return SONGS.find(song => song.id === state.song.selectedId);
+    }
+
+    function renderSongChips(song) {
+      let html = `<div class="phrase-row">`;
+      song.notes.forEach((note, index) => {
+        const pipe = pipeByNote(note);
+        const classes = ["note-chip"];
+        if (index === state.song.index && !state.song.complete) classes.push("is-active");
+        if (index < state.song.index || state.song.complete) classes.push("is-done");
+        html += `
+          <span class="${classes.join(" ")}">
+            <span class="lyric">${escapeHtml(song.lyrics[index])}</span>
+            <span class="solfege">${state.labelMode === "abc" ? pipe.note : pipe.kr}</span>
+          </span>
+        `;
+        if (song.phraseEnds.includes(index) && index < song.notes.length - 1) {
+          html += `</div><div class="phrase-row">`;
+        }
+      });
+      html += `</div>`;
+      return html;
+    }
+
+    function setSongMode(mode) {
+      if (state.song.mode === mode) return;
+      stopSongPlayback(true);
+      state.song.mode = mode;
+      state.song.index = 0;
+      state.song.complete = false;
+      state.song.wrongNo = null;
+      state.song.startedAt = mode === "practice" ? Date.now() : null;
+      renderSongs();
+    }
+
+    function resetSong() {
+      stopSongPlayback(true);
+      state.song.index = 0;
+      state.song.complete = false;
+      state.song.wrongNo = null;
+      state.song.elapsedMs = 0;
+      state.song.startedAt = state.song.mode === "practice" ? Date.now() : null;
+      renderSongs();
+    }
+
+    function startSongPlayback() {
+      const song = currentSong();
+      if (!song || state.song.mode !== "listen") return;
+      if (state.song.index >= song.notes.length) {
+        state.song.index = 0;
+      }
+      state.song.playing = true;
+      state.song.complete = false;
+      state.song.token += 1;
+      scheduleSongNote(state.song.token);
+      renderSongs();
+    }
+
+    function scheduleSongNote(token) {
+      const song = currentSong();
+      if (!song || token !== state.song.token || !state.song.playing) return;
+      if (state.song.index >= song.notes.length) {
+        state.song.playing = false;
+        state.song.complete = true;
+        renderSongs();
+        return;
+      }
+      const note = song.notes[state.song.index];
+      const pipe = pipeByNote(note);
+      const beat = 60 / song.bpm / state.song.tempo;
+      const duration = song.phraseEnds.includes(state.song.index) ? beat * 2 : beat;
+      const breath = song.phraseEnds.includes(state.song.index) ? beat * .5 : 0;
+      playTone(pipe.freq, Math.min(1.1, duration * .9));
+      renderSongs();
+      const timer = window.setTimeout(() => {
+        if (token !== state.song.token) return;
+        state.song.index += 1;
+        scheduleSongNote(token);
+      }, (duration + breath) * 1000);
+      state.song.timers = [timer];
+    }
+
+    function pauseSongPlayback() {
+      stopSongTimers();
+      stopAllAudio();
+      state.song.playing = false;
+      renderSongs();
+    }
+
+    function stopSongTimers() {
+      state.song.timers.forEach(timer => window.clearTimeout(timer));
+      state.song.timers = [];
+      state.song.token += 1;
+      state.song.playing = false;
+      state.song.previewingId = null;
+    }
+
+    function stopSongPlayback(keepSelection) {
+      stopSongTimers();
+      stopAllAudio();
+      if (!keepSelection) {
+        state.song.selectedId = null;
+      }
+    }
+
+    function handlePracticePipe(pipe) {
+      const song = currentSong();
+      if (!song || state.song.complete) {
+        playTone(pipe.freq, .65);
+        return;
+      }
+      if (!state.song.startedAt) state.song.startedAt = Date.now();
+      const targetPipe = pipeByNote(song.notes[state.song.index]);
+      if (pipe.no === targetPipe.no) {
+        playTone(pipe.freq, .72);
+        state.song.index += 1;
+        state.song.wrongNo = null;
+        if (state.song.index >= song.notes.length) {
+          state.song.complete = true;
+          state.song.elapsedMs = Date.now() - state.song.startedAt;
+        }
+        renderSongs();
+        return;
+      }
+      playTone(pipe.freq, .55);
+      state.song.wrongNo = pipe.no;
+      renderSongs();
+      const clearWrong = window.setTimeout(() => {
+        state.song.wrongNo = null;
+        renderSongs();
+      }, 420);
+      state.song.timers.push(clearWrong);
+    }
+
+    function formatElapsed(ms) {
+      const seconds = Math.max(0, Math.round(ms / 1000));
+      const min = Math.floor(seconds / 60);
+      const sec = String(seconds % 60).padStart(2, "0");
+      return `${min}:${sec}`;
+    }
+
+    function renderSettings() {
+      const screen = $("#screen-settings");
+      screen.innerHTML = `
+        <div class="section-head">
+          <div>
+            <h2 id="settings-title">설정</h2>
+            <p>표기와 방향, 소리 크기를 조절합니다.</p>
+          </div>
+        </div>
+        <div class="settings-grid">
+          <section class="setting-card">
+            <h3>계이름 표기</h3>
+            <p>모든 화면에 바로 반영됩니다.</p>
+            <div class="segmented" aria-label="계이름 표기 선택">
+              <button type="button" class="${state.labelMode === "kr" ? "is-active" : ""}" data-label-mode="kr">한글</button>
+              <button type="button" class="${state.labelMode === "abc" ? "is-active" : ""}" data-label-mode="abc">영문</button>
+              <button type="button" class="${state.labelMode === "both" ? "is-active" : ""}" data-label-mode="both">둘 다</button>
+            </div>
+          </section>
+          <section class="setting-card">
+            <h3>좌우 반전</h3>
+            <p>내 악기를 잡는 방향에 맞춰 보세요.</p>
+            <div class="toggle-row">
+              <span>${state.mirrored ? "반전 켜짐" : "기본 방향"}</span>
+              <button class="switch ${state.mirrored ? "is-on" : ""}" type="button" id="settingsMirror" role="switch" aria-checked="${state.mirrored}" aria-label="좌우 반전"></button>
+            </div>
+          </section>
+          <section class="setting-card">
+            <h3>음량</h3>
+            <p>모든 소리에 적용됩니다.</p>
+            <label class="slider-row">
+              <input id="volumeSlider" type="range" min="0" max="100" step="1" value="${Math.round(state.volume * 100)}" aria-label="음량">
+              <span id="volumeValue">${Math.round(state.volume * 100)}%</span>
+            </label>
+          </section>
+          <section class="setting-card" style="grid-column:1 / -1">
+            <h3>앱 정보</h3>
+            <p>22관 C장조(C4~C7) 기준 · A4=440Hz · 반음은 한 칸 위 관을 기울여 내기</p>
+            <p>실제 악기는 제조사에 따라 관 배열·조율·최저음이 다를 수 있어요.</p>
+          </section>
+        </div>
+      `;
+
+      $$("[data-label-mode]").forEach(button => {
+        button.addEventListener("click", () => {
+          state.labelMode = button.dataset.labelMode;
+          renderAll();
+        });
+      });
+      $("#settingsMirror").addEventListener("click", () => {
+        state.mirrored = !state.mirrored;
+        renderAll();
+      });
+      $("#volumeSlider").addEventListener("input", event => {
+        state.volume = Number(event.target.value) / 100;
+        $("#volumeValue").textContent = `${Math.round(state.volume * 100)}%`;
+      });
+    }
+
+    function cycleLabelMode() {
+      const index = LABEL_MODES.indexOf(state.labelMode);
+      state.labelMode = LABEL_MODES[(index + 1) % LABEL_MODES.length];
+      renderAll();
+    }
+
+    function renderAll() {
+      renderChart();
+      renderFinder();
+      renderQuiz();
+      renderSongs();
+      renderSettings();
+      updateTabs();
+    }
+
+    function showTab(tab) {
+      if (!TABS.includes(tab)) return;
+      if (state.tab === "songs" && tab !== "songs") {
+        stopSongPlayback(true);
+      }
+      state.tab = tab;
+      updateTabs();
+      if (tab === "chart") renderChart();
+      if (tab === "finder") renderFinder();
+      if (tab === "quiz") renderQuiz();
+      if (tab === "songs") renderSongs();
+      if (tab === "settings") renderSettings();
+    }
+
+    function updateTabs() {
+      $$(".tab-button").forEach(button => {
+        const active = button.dataset.tab === state.tab;
+        button.setAttribute("aria-selected", String(active));
+      });
+      $$(".screen").forEach(screen => {
+        screen.classList.toggle("is-active", screen.id === `screen-${state.tab}`);
+      });
+    }
+
+    function init() {
+      console.log("PIPES", PIPES);
+      document.addEventListener("pointerdown", unlockAudio, { passive: true });
+      document.addEventListener("keydown", unlockAudio, { passive: true });
+      $$(".tab-button").forEach(button => {
+        button.addEventListener("click", () => showTab(button.dataset.tab));
+      });
+      window.addEventListener("resize", () => {
+        if (!window.matchMedia("(max-width: 699px)").matches && state.chartRange !== "all") {
+          state.chartRange = "all";
+          renderChart();
+        }
+      });
+      renderAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>
