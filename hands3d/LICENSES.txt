@@ -1,69 +1,35 @@
-3D 두 손에 쓴 자료와 사용 조건 (2026-12-22)
+'3D 두 손' 보기에 쓴 자료 고지
 
-1) 손 모양: assets/hands.json, assets/skin-rough.webp, assets/skin-tile.webp
-   Momentum Human Rig (MHR), Copyright (c) Meta Platforms, Inc. and affiliates. Apache License 2.0. https://github.com/facebookresearch/MHR
-   Changes: the right hand and part of the forearm were cut out of the public LOD1 body mesh, remeshed, sculpted (creases, knuckles, tendons), given nails, a new UV layout and a new skeleton ("master hand v0"). Then it was posed around a pan flute, mirrored for the left hand, reduced to 23,999 triangles and shaded per vertex.
-2) 손 피부: assets/skin-color.webp, assets/skin-relief.webp
-   Microsoft Rocketbox Avatar Library, Copyright (c) 2020 Microsoft. MIT License. https://github.com/microsoft/Microsoft-Rocketbox
-   Changes: the back of the hand was transferred from a body texture to the new hand and its colour and relief were adjusted. The palm, creases and friction ridges are drawn by code and are not a real person's.
-3) 입 둘레: assets/face.json
-   MakeHuman / MPFB2 base mesh. CC0 1.0. https://github.com/makehumancommunity/mpfb2
-4) 3D 엔진: vendor/
-   three.js r181. MIT License. https://github.com/mrdoob/three.js
-5) 팬플룻 모형, 대나무와 띠 무늬, 조명, 연주 동작은 이 앱을 위해 새로 만들었다.
+assets/PF_Player_App.glb(연주자의 머리와 두 손, 팬플룻)는 아래 자료를 고쳐서 만들었습니다. 다른 사람에게 나눠 주거나 앱에 넣어 공개할 때 이 파일을 함께 넣어 주세요.
 
+1. 머리와 어깨, 두 손과 아래팔의 형태, 표정 재료, 머리 그림을 펴는 배치
+   MHR (Momentum Human Rig), Copyright (c) Meta Platforms, Inc. and affiliates. Apache License 2.0
+   https://github.com/facebookresearch/MHR
+   고친 것(머리): 머리와 어깨만 남기고, 얼굴과 입 둘레를 더 잘게 나누고, 표정을 섞은 뒤 관에 닿게 변형해 37음의 입 모양을 만들었습니다. 눈꺼풀에 두께를 주고 깜박임을 더했습니다.
+   고친 것(손): 손과 아래팔만 남긴 '공용 손 v1'의 사본입니다. 겉면을 다시 잘게 나누고, 손톱 판을 새로 만들고, 마디 주름과 힘줄을 새기고, 팬플룻을 쥔 자세와 관에 눌린 살을 계산했습니다.
+   Changes made: head and shoulders cut out, face and mouth meshes refined, expressions blended and lips deformed against the pan flute pipes (one shape per note, 37 notes), lid thickness and a blink added; hands and forearms cut out, surface remeshed finely, new nail plates, creases and tendons sculpted, a pan flute grip and the flesh pressed against the pipes solved.
 
-==================== three.js (MIT) ====================
+2. 얼굴 생김새와 피부의 큰 색, 두 손등 피부의 큰 색
+   Microsoft Rocketbox (Sports_Female_01), Copyright (c) 2020 Microsoft. MIT License
+   https://github.com/microsoft/Microsoft-Rocketbox
+   고친 것: 그림을 1번의 배치에 옮겨 그리고 큰 색만 남겼습니다. 모공, 잔주름, 입술의 세로 주름, 솜털의 결, 핏줄, 손금과 지문의 결, 윤기는 코드로 계산해 새로 그렸습니다. 그림에 있던 머리카락은 지우고 눈썹은 옅게만 남겼습니다.
+   Changes made: textures projected into the layouts of item 1 and reduced to their low-frequency colour; pores, fine lines, lip wrinkles, veins, palm lines, fingerprint ridges and roughness computed anew; painted hair removed, painted brows faded.
+   Rocketbox 논문에 따르면 이 인물들은 여러 사진을 섞어 크게 고친 가상의 사람입니다. 실제 인물이 아닙니다.
 
-The MIT License
+3. 눈알, 눈물선, 속눈썹, 눈썹, 머리카락, 입 안
+   코드로 만들었습니다. 가져온 자료가 없습니다.
 
-Copyright © 2010-2025 three.js authors
+4. 악기 PanFlute22
+   이 프로젝트에서 새로 만들었습니다. 가져온 자료가 없습니다.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+5. 화면에 그리는 코드 (vendor 폴더)
+   three.js r181, Copyright (c) 2010-2025 three.js authors. MIT License
+   https://github.com/mrdoob/three.js
+   GLTFLoader.js, BufferGeometryUtils.js, RoomEnvironment.js는 서로를 불러오는 경로만 이 폴더에 맞게 고쳤습니다.
+   meshopt_decoder.module.js: meshoptimizer 0.22, Copyright (c) 2016-2024 Arseny Kapoulkine. MIT License
+   https://github.com/zeux/meshoptimizer
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-
-==================== Microsoft Rocketbox (MIT) ====================
-
-MIT License
-
-Copyright (c) 2020 Microsoft
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-
-==================== MHR (Apache License 2.0) ====================
+==================== 1번: Apache License 2.0 ====================
 
                                  Apache License
                            Version 2.0, January 2004
@@ -266,3 +232,78 @@ SOFTWARE.
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+
+==================== 2번: MIT License (Microsoft Rocketbox) ====================
+
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+==================== 5번: MIT License (three.js) ====================
+
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+==================== 5번: MIT License (meshoptimizer) ====================
+
+The MIT License
+
+Copyright (c) 2016-2024 Arseny Kapoulkine
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

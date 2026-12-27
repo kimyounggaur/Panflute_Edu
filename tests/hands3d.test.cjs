@@ -37,6 +37,16 @@ async function main() {
   });
   assert(Math.abs(PIPES[0].len - 39) < 0.01 && Math.abs(PIPES[21].len - 7) < 0.01, "긴 쪽 39cm, 짧은 쪽 7cm");
 
+  // 3-1. 3D 모형과도 같아야 한다: 37음이 모두 있고, 관의 자리와 굵기(mm)가 같다
+  const glb = fs.readFileSync(path.join(folder, "assets", "PF_Player_App.glb"));
+  const model = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString("utf8"));
+  const notes = model.nodes.find(node => node.extras && node.extras.notes).extras.notes;
+  assert.strictEqual(notes.length, 37, "모형의 음은 37개여야 합니다.");
+  notes.filter(note => !note.semi).forEach(note => {
+    const pipe = PIPES[note.pipe - 1];
+    assert(Math.abs(pipe.s * 10 - note.s) < 0.05 && Math.abs(pipe.od * 10 - note.od) < 0.05, `${note.en}: 관의 자리나 굵기가 모형과 다릅니다.`);
+  });
+
   // 4. 반음 15개: 한 칸 위 관을 기울여 낸다
   const plan = await load("plan.js");
   const lowered = PIPES.filter(pipe => plan.canTilt(pipe.no)).map(pipe => plan.tone(pipe.no, true));
@@ -45,18 +55,18 @@ async function main() {
   assert.deepStrictEqual(plan.placeOf("F#5"), { no: 12, semi: true });
   assert.strictEqual(plan.tone(2, true).freq, Number((293.66 / 1.0594631).toFixed(2)));
   assert.strictEqual(plan.scaleNotes(1, 22, { semitones: true }).length, 37, "C4부터 C7까지 37음");
+  assert.deepStrictEqual(plan.scaleNotes(1, 22, { semitones: true }), notes.map(note => note.en), "앱의 음 이름이 모형의 음 이름과 같아야 합니다.");
 
-  // 5. 연주: 소리가 날 때 두 손은 이미 그 관에 와 있어야 한다
-  const angle = 30;
+  // 5. 연주: 소리가 날 때 악기는 이미 그 음의 자리에 와 있어야 한다
   const lists = constant("SONGS").map(song => [song.title, song.notes, { bpm: song.bpm, ends: song.phraseEnds }]);
   lists.push(["도레미", plan.scaleNotes(1, 8, { back: true }), { bpm: 100 }], ["반음계", plan.scaleNotes(1, 22, { semitones: true }), { bpm: 88 }]);
-  for (const [title, notes, options] of lists) {
+  for (const [title, list, options] of lists) {
     for (const rate of [0.5, 1, 1.2]) {
-      const { events } = plan.build(notes, { ...options, rate });
+      const { events } = plan.build(list, { ...options, rate });
       events.forEach(event => {
-        const pose = plan.poseAt(events, event.t, angle);
-        const off = Math.abs(pose.s - PIPES[event.no - 1].s);
-        assert(off < 0.01 && Math.abs(pose.tilt - (event.semi ? angle : 0)) < 0.01, `${title} ${rate}배: ${event.index + 1}번째 음에 손이 늦습니다.`);
+        const pose = plan.poseAt(events, event.t);
+        const want = plan.tone(event.no, event.semi).note;
+        assert((pose.u === 0 && pose.from === want) || (pose.u === 1 && pose.to === want), `${title} ${rate}배: ${event.index + 1}번째 음에 손이 늦습니다.`);
       });
     }
   }
@@ -65,29 +75,25 @@ async function main() {
   const used = new Set();
   for (const name of fs.readdirSync(folder).filter(file => file.endsWith(".js"))) {
     const code = fs.readFileSync(path.join(folder, name), "utf8");
-    for (const [, file] of code.matchAll(/"([\w-]+\.(?:webp|json))"/g)) used.add(file);
+    for (const [, file] of code.matchAll(/"(?:\.\/assets\/)?([\w-]+\.(?:glb|webp|json))"/g)) used.add(file);
   }
-  assert(used.size >= 9, "그림과 모형 파일 이름을 찾지 못했습니다.");
+  assert(used.has("PF_Player_App.glb"), "모형 파일 이름을 찾지 못했습니다.");
   used.forEach(file => assert(fs.existsSync(path.join(folder, "assets", file)), `assets/${file}가 없습니다.`));
   fs.readdirSync(path.join(folder, "assets")).forEach(file => assert(used.has(file), `assets/${file}는 쓰이지 않습니다.`));
+  // 진행률을 셈하는 파일 크기가 실제와 같아야 한다
+  const declared = Number(fs.readFileSync(path.join(folder, "stage.js"), "utf8").match(/MODEL_BYTES = (\d+)/)[1]);
+  assert.strictEqual(declared, glb.length, "stage.js의 MODEL_BYTES를 모형 파일 크기에 맞추세요.");
   const { gzipSync } = require("zlib");
   const sizeOf = file => (/\.(js|css|json)$/.test(file) ? gzipSync(fs.readFileSync(file)).length : fs.statSync(file).size);
   const files = ["", "assets", "vendor"].flatMap(sub => fs.readdirSync(path.join(folder, sub)).map(file => path.join(folder, sub, file)));
-  const total = files.filter(file => /\.(js|css|json|webp)$/.test(file) && !file.endsWith("package.json")).reduce((sum, file) => sum + sizeOf(file), 0);
-  assert(total < 1.5e6, `받는 크기 ${(total / 1e6).toFixed(2)}MB가 1.5MB를 넘습니다.`);
+  const total = files.filter(file => /\.(js|css|json|glb|webp)$/.test(file) && !file.endsWith("package.json")).reduce((sum, file) => sum + sizeOf(file), 0);
+  assert(total < 8e6, `받는 크기 ${(total / 1e6).toFixed(2)}MB가 8MB를 넘습니다.`);
 
-  // 7. 손 모형: 두 손 모두 정점 수가 맞고, 사용 조건 문서가 함께 있어야 한다
-  const hands = JSON.parse(fs.readFileSync(path.join(folder, "assets", "hands.json"), "utf8"));
-  const bytes = text => Buffer.from(text, "base64").length;
-  assert.strictEqual(bytes(hands.index), hands.tris * 3 * 2);
-  for (const side of ["right", "left"]) {
-    assert.strictEqual(bytes(hands[side].pos), hands.count * 3 * 2, `${side} 손의 정점 수`);
-    assert.strictEqual(hands[side].wrist.length, 16);
-  }
+  // 7. 사용 조건 문서가 함께 있어야 한다
   const licenses = fs.readFileSync(path.join(folder, "LICENSES.txt"), "utf8");
-  ["Momentum Human Rig", "Microsoft Rocketbox", "three.js", "Apache License"].forEach(name => assert(licenses.includes(name), `LICENSES.txt에 ${name}가 있어야 합니다.`));
+  ["Momentum Human Rig", "Microsoft Rocketbox", "three.js", "meshoptimizer", "Apache License"].forEach(name => assert(licenses.includes(name), `LICENSES.txt에 ${name}가 있어야 합니다.`));
 
-  console.log(`통과: 관 22개, 반음 15개, 연주 ${lists.length}종 x 빠르기 3가지, 받는 크기 ${(total / 1e6).toFixed(2)}MB`);
+  console.log(`통과: 관 22개, 모형의 음 37개, 연주 ${lists.length}종 x 빠르기 3가지, 받는 크기 ${(total / 1e6).toFixed(2)}MB`);
 }
 
 main().catch(error => {

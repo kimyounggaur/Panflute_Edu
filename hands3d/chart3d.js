@@ -1,10 +1,9 @@
 // 운지표의 '3D 두 손' 보기.
 // index.html에서 '3D 두 손'을 처음 눌렀을 때만 이 폴더를 불러온다. 불러오지 못하면 index.html이 그림 운지표를 그대로 보여 준다.
 import { createStage, VIEWS } from "./stage.js";
-import { build, canTilt, ease, moveTime, pipeOf, poseAt, scaleNotes, tone } from "./plan.js";
+import { build, canTilt, ease, pipeOf, poseAt, scaleNotes, tone, travel } from "./plan.js";
+import { lid, nextBlink } from "./pf_move.js";
 
-/** 반음을 낼 때 악기 아래쪽을 앞(몸에서 먼 쪽)으로 기울이는 각도 */
-export const TILT = 30;
 const GREEN = "#1f6f5b";
 const TERRA = "#c2622c";
 
@@ -17,6 +16,7 @@ const VIEW_NOTES = {
   left: "짧은 관 끝을 엄지와 손끝으로 가볍게 받쳐요.",
   lips: "관은 아랫입술 아래, 숨은 건너편 가장자리로.",
 };
+const OCTAVES = { 1: "낮은 도", 8: "도", 15: "높은 도", 22: "아주 높은 도" };
 const SPANS = { low: [1, 7], mid: [8, 14], high: [15, 22] };
 const rangeOf = (no) => (no <= 7 ? "low" : no <= 14 ? "mid" : "high");
 
@@ -74,7 +74,12 @@ export async function createChart3d(app, onProgress) {
   const say = find(".h3-say");
 
   /* ---------- 지금 상태 ---------- */
-  const cur = { no: state.selectedPipeNo, semi: false, s: pipeOf(state.selectedPipeNo).s, tilt: 0, dip: 0, glow: null };
+  const nameFor = (no, semi) => tone(no, semi).note; // "C4", "C#4" …
+  // from 음에서 to 음으로 u(0~1)만큼 옮긴 모습
+  const cur = { no: state.selectedPipeNo, semi: false, from: "", to: "", u: 0, glow: null };
+  /** 옮기지 않고 지금 음에 가만히 있는 모습 */
+  const rest = () => Object.assign(cur, { from: nameFor(cur.no, cur.semi), to: nameFor(cur.no, cur.semi), u: 0 });
+  rest();
   let view = "front";
   let camera = { ...VIEWS.front };
   let cameraMove = null; // 시점을 옮기는 중
@@ -82,6 +87,7 @@ export async function createChart3d(app, onProgress) {
   let move = null; // 음 하나를 고른 뒤 옮기는 중
   let ring = null; // 소리 나는 관의 빛
   let plan = null; // 도레미, 반음계 연주
+  let wink = null; // 눈 깜박임
   let drawn = null; // 마지막으로 그린 화면(3D 점의 자리를 찾는 데 쓴다)
   let onScreen = true;
   let running = false;
@@ -89,9 +95,8 @@ export async function createChart3d(app, onProgress) {
   let quality = 0; // 0 그대로, 1 움직일 때 해상도를 낮춤, 2 그림자도 끔
   let slow = 0;
 
-  const place = (no, semi) => ({ s: pipeOf(no).s, tilt: semi ? TILT : 0 });
   const now = () => app.clock() ?? performance.now() / 1000;
-  const busy = () => !!(move || ring || plan || cameraMove);
+  const busy = () => !!(move || ring || plan || cameraMove || wink);
 
   /* ---------- 화면 위 글자 ---------- */
   const label = (className) => {
@@ -120,25 +125,27 @@ export async function createChart3d(app, onProgress) {
   function placeLabels() {
     const whole = !camera.on && !camera.onePipe;
     const fromBehind = view === "player";
-    const Vector = stage.THREE.Vector3;
     taken = [];
-    // 지금 음의 이름은 입술 위쪽에 둔다. 손과 관을 가리지 않는다.
+    // 지금 음의 이름은 얼굴을 가리지 않게 왼쪽 위에 둔다. 내 시점에서는 부는 관 위에 둔다.
     chip.textContent = nameOf(tone(cur.no, cur.semi));
     chip.classList.toggle("is-terra", cur.semi);
     chip.hidden = !whole;
-    if (whole) put(chip, drawn.project(fromBehind ? stage.pointOn(cur.no, 0.9) : new Vector(0, 5.6, 1)), fromBehind ? -20 : 0);
+    if (whole) {
+      const at = fromBehind ? drawn.project(stage.rim(cur.no, 0, 0.012)) : { x: chip.offsetWidth / 2 + 12, y: 0 };
+      put(chip, at, fromBehind ? -22 : 0);
+    }
     lipMark.hidden = !fromBehind;
-    if (fromBehind) put(lipMark, drawn.project(new Vector(0, 0, -0.6)), 24);
+    if (fromBehind) put(lipMark, drawn.project(stage.mouth()), 26);
     // '도' 관 네 개는 구멍 위에 이름표를 달아 어디쯤인지 알려 준다. 얼굴과 겹치는 가까운 관은 뺀다.
     octaves.forEach(({ no, span }) => {
-      span.hidden = !(whole && view !== "side" && Math.abs(pipeOf(no).s - cur.s) > 5.5);
+      span.hidden = !(whole && view !== "side" && Math.abs(pipeOf(no).s - pipeOf(cur.no).s) > 10);
       if (span.hidden) return;
-      span.textContent = state.labelMode === "abc" ? pipeOf(no).note : { 1: "낮은 도", 8: "도", 15: "높은 도", 22: "아주 높은 도" }[no];
-      put(span, drawn.project(stage.pointOn(no, 0.5)), -14);
+      span.textContent = state.labelMode === "abc" ? pipeOf(no).note : OCTAVES[no];
+      put(span, drawn.project(stage.rim(no, 0, 0.004)), -14);
     });
   }
 
-  /** '입술' 시점: 숨이 지나는 길과 기울인 각도를 그린다 */
+  /** '입술' 시점: 숨이 지나는 길과 악기가 기운 각도를 그린다 */
   function drawBreath(w, h) {
     const scale = Math.min(2, window.devicePixelRatio || 1);
     ink.hidden = !camera.onePipe;
@@ -149,50 +156,64 @@ export async function createChart3d(app, onProgress) {
     }
     const context = ink.getContext("2d");
     context.clearRect(0, 0, ink.width, ink.height);
-    const Vector = stage.THREE.Vector3;
-    const wide = pipeOf(cur.no).od;
-    const angle = (cur.tilt * Math.PI) / 180;
-    const at = (x, y, z) => {
-      const p = drawn.project(new Vector(x, y, z));
+    const at = (point) => {
+      const p = drawn.project(point);
       return [p.x * scale, p.y * scale];
     };
     context.lineCap = "round";
     if (cur.glow) {
+      // 입술 틈에서 나온 숨이 관의 건너편 가장자리에 닿는다
       context.strokeStyle = "#3f86b5";
       context.lineWidth = 4 * scale;
       context.setLineDash([9 * scale, 9 * scale]);
       context.lineDashOffset = (-performance.now() / 18) * scale;
       context.globalAlpha = 0.35 + 0.6 * cur.glow.k;
       context.beginPath();
-      context.moveTo(...at(0, 1.02, 0.5));
-      context.lineTo(...at(0, wide * 0.92 * Math.sin(angle) + 0.06, wide * 0.92 * Math.cos(angle)));
+      context.moveTo(...at(stage.mouth()));
+      context.lineTo(...at(stage.rim(cur.no, 0.92, 0.0006)));
       context.stroke();
       context.setLineDash([]);
       context.globalAlpha = 1;
     }
-    if (cur.tilt > 1) {
-      const center = at(0, 0, wide / 2);
-      const radius = Math.min(w, h) * 0.26 * scale;
-      const side = Math.sign(at(0, 0, 3)[0] - center[0]) || -1;
-      const down = Math.PI / 2;
-      context.strokeStyle = "#17211b";
-      context.lineWidth = 2 * scale;
-      context.setLineDash([5 * scale, 5 * scale]);
+    // 곧게 내린 선과 관이 이루는 각도. 자연음도 몸에서 조금 기울고, 반음은 더 기운다.
+    const center = at(stage.rim(cur.no, 0));
+    const tip = at(stage.rim(cur.no, 0, -0.06));
+    const down = Math.PI / 2;
+    const along = Math.atan2(tip[1] - center[1], tip[0] - center[0]);
+    const radius = Math.min(w, h) * 0.27 * scale;
+    const color = cur.semi ? TERRA : GREEN;
+    const lineTo = (angle, length) => {
       context.beginPath();
       context.moveTo(...center);
-      context.lineTo(center[0], center[1] + radius * 1.25);
+      context.lineTo(center[0] + Math.cos(angle) * length, center[1] + Math.sin(angle) * length);
       context.stroke();
-      context.setLineDash([]);
-      context.strokeStyle = TERRA;
-      context.lineWidth = 4 * scale;
-      context.beginPath();
-      context.arc(center[0], center[1], radius, down, down - side * angle, side > 0);
-      context.stroke();
-      context.fillStyle = "#8a3f17";
-      context.font = `800 ${22 * scale}px Pretendard, "Malgun Gothic", sans-serif`;
-      context.textAlign = side > 0 ? "right" : "left";
-      context.fillText(`${Math.round(cur.tilt)}°`, center[0] - side * 10 * scale, center[1] + radius * 1.2);
-    }
+    };
+    context.strokeStyle = "#17211b";
+    context.lineWidth = 2 * scale;
+    context.setLineDash([5 * scale, 5 * scale]);
+    lineTo(down, radius * 1.3);
+    context.strokeStyle = color;
+    lineTo(along, radius * 1.3);
+    context.setLineDash([]);
+    context.lineWidth = 4 * scale;
+    context.beginPath();
+    context.arc(center[0], center[1], radius, down, along, along < down);
+    context.stroke();
+    const side = tip[0] > center[0] ? 1 : -1;
+    const text = `${Math.round(stage.tilt())}°`;
+    context.font = `800 ${20 * scale}px Pretendard, "Malgun Gothic", sans-serif`;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    const wide = context.measureText(text).width + 18 * scale;
+    const spot = [center[0] + side * (radius * 0.55 + wide / 2), center[1] + radius * 1.12];
+    spot[0] = Math.max(wide / 2 + 4 * scale, Math.min(ink.width - wide / 2 - 4 * scale, spot[0]));
+    spot[1] = Math.min(ink.height - 18 * scale, spot[1]);
+    context.fillStyle = color;
+    context.beginPath();
+    context.roundRect?.(spot[0] - wide / 2, spot[1] - 15 * scale, wide, 30 * scale, 15 * scale);
+    context.fill();
+    context.fillStyle = "#fff";
+    context.fillText(text, spot[0], spot[1] + scale);
   }
 
   const DETAIL = [1, 0.7, 0.45];
@@ -200,10 +221,11 @@ export async function createChart3d(app, onProgress) {
     if (!onScreen || !root.isConnected) return;
     const glow = cur.glow ?? { no: cur.no, semi: cur.semi, k: 0.35 };
     Object.assign(stage.pose, {
-      s: cur.s,
-      tilt: cur.tilt,
-      dip: cur.dip,
+      from: cur.from,
+      to: cur.to,
+      u: cur.u,
       mirror: state.mirrored,
+      focus: cur.no,
       light: quality > 1 && busy(),
       glow: { no: glow.no, k: glow.k, color: glow.semi ? TERRA : GREEN },
     });
@@ -235,6 +257,11 @@ export async function createChart3d(app, onProgress) {
       cur.glow = ring.t < 0.9 ? { ...ring.of, k: ring.t < 0.12 ? 1 : 0.7 * Math.min(1, (0.9 - ring.t) / 0.2) } : null;
       if (!cur.glow) ring = null;
     }
+    if (wink) {
+      wink.t += dt;
+      stage.blink(lid(wink.t));
+      if (wink.t >= 0.25) wink = null;
+    }
     if (cameraMove) {
       cameraMove.t += dt;
       const u = ease(cameraMove.t / 0.55);
@@ -261,13 +288,10 @@ export async function createChart3d(app, onProgress) {
   function stepMove(dt) {
     move.t += dt;
     const k = move.time ? Math.min(1, move.t / move.time) : 1;
-    const u = ease(k);
-    cur.s = move.from.s + (move.to.s - move.from.s) * u;
-    cur.tilt = move.from.tilt + (move.to.tilt - move.from.tilt) * u;
-    cur.dip = move.from.s === move.to.s ? 0 : 0.14 * Math.sin(Math.PI * u);
+    cur.u = ease(k);
     if (k < 1) return;
-    cur.dip = 0;
     move = null;
+    rest();
     // 관이 입술에 닿은 뒤에 소리를 낸다
     app.playTone(tone(cur.no, cur.semi).freq);
     ring = { t: 0, of: { no: cur.no, semi: cur.semi } };
@@ -283,14 +307,12 @@ export async function createChart3d(app, onProgress) {
     }
     if (t < 0) {
       // 첫 음의 자리로 옮기는 준비 동작
-      const first = place(plan.events[0].no, plan.events[0].semi);
-      const u = ease(1 + (t + 0.05) / (plan.lead - 0.05));
-      cur.s = plan.from.s + (first.s - plan.from.s) * u;
-      cur.tilt = plan.from.tilt + (first.tilt - plan.from.tilt) * u;
+      const first = plan.events[0];
+      Object.assign(cur, { from: plan.from, to: nameFor(first.no, first.semi), u: ease(1 + (t + 0.05) / (plan.lead - 0.05)) });
       return;
     }
-    const pose = poseAt(plan.events, t, TILT);
-    Object.assign(cur, { s: pose.s, tilt: pose.tilt, dip: pose.dip, glow: pose.glow });
+    const pose = poseAt(plan.events, t);
+    Object.assign(cur, { from: pose.from, to: pose.to, u: pose.u, glow: pose.glow });
     if (pose.now !== plan.shown) {
       plan.shown = pose.now;
       cur.no = pose.now.no;
@@ -304,19 +326,16 @@ export async function createChart3d(app, onProgress) {
   function select(no, semi = false) {
     const before = cur.no;
     const wasPlaying = !!plan;
-    const here = { s: cur.s, tilt: cur.tilt };
+    const here = stage.hold(cur.from, cur.to, cur.u); // 옮기던 중이었으면 거기서부터 이어서 옮긴다
     stop();
-    Object.assign(cur, here); // 옮기던 중이었으면 거기서부터 이어서 옮긴다
-    const to = place(no, semi && canTilt(no));
-    const same = cur.s === to.s && cur.tilt === to.tilt;
-    move = {
-      t: 0,
-      time: calm || same ? 0 : Math.min(0.45, Math.max(0.16, moveTime(cur, to) * 1.1)),
-      from: { s: cur.s, tilt: cur.tilt },
-      to,
-    };
     cur.no = no;
-    cur.semi = to.tilt > 0;
+    cur.semi = semi && canTilt(no);
+    const to = nameFor(cur.no, cur.semi);
+    const a = stage.spot(here);
+    const b = stage.spot(to);
+    const time = travel(Math.abs(a.s - b.s), Math.abs(a.tilt - b.tilt) > 5) * 1.1;
+    move = { t: 0, time: calm || here === to ? 0 : Math.min(0.5, Math.max(0.18, time)) };
+    Object.assign(cur, { from: here, to, u: 0 });
     // 기울기는 앞에서 잘 보이지 않으므로 반음을 보는 동안만 옆모습으로 바꾼다
     if (cur.semi && !["side", "lips"].includes(view)) {
       returnView = view;
@@ -335,7 +354,9 @@ export async function createChart3d(app, onProgress) {
       stop();
       return;
     }
+    const here = stage.hold(cur.from, cur.to, cur.u);
     stop();
+    Object.assign(cur, { from: here, to: here, u: 0 });
     const audible = await app.wakeAudio();
     const semitones = id === "chroma";
     const all = state.chartRange === "all";
@@ -343,8 +364,8 @@ export async function createChart3d(app, onProgress) {
     // 구간을 고르면 '도레미파솔라시도'를 올라갔다 내려오고, 전체면 1번부터 22번까지 올라간다
     const notes = scaleNotes(from, Math.min(22, all ? to : from + 7), { semitones, back: !all && !semitones });
     const lead = calm ? 0.1 : 0.55;
-    plan = { id, ...build(notes, { bpm: semitones ? 88 : 100 }), lead, start: now() + lead, next: 0, audible, shown: null, from: { s: cur.s, tilt: cur.tilt } };
-    tell(semitones ? "흰건반 음은 옮기고, 검은건반 음은 기울여요." : "입은 그대로 있고 두 손이 악기를 옮겨요.");
+    plan = { id, ...build(notes, { bpm: semitones ? 88 : 100 }), lead, start: now() + lead, next: 0, audible, shown: null, from: here };
+    tell(semitones ? "흰건반 음은 옮기고, 검은건반 음은 기울여요." : "입술은 거의 그대로이고 두 손이 악기를 옮겨요.");
     paintActions();
     wake();
   }
@@ -355,11 +376,10 @@ export async function createChart3d(app, onProgress) {
     move = null;
     ring = null;
     cur.glow = null;
-    cur.dip = 0;
     app.stopAllAudio();
     if (!midway) return;
     // 옮기던 중에 멈췄으면 지금 음의 자리에 맞춘다
-    Object.assign(cur, place(cur.no, cur.semi));
+    rest();
     paintActions();
     draw();
   }
@@ -394,7 +414,9 @@ export async function createChart3d(app, onProgress) {
 
   /* ---------- 글과 단추 ---------- */
   const tell = (text) => {
-    say.textContent = text || VIEW_NOTES[view];
+    // 좌우 반전 악기는 두 손의 일이 서로 바뀐다
+    const name = state.mirrored ? { right: "left", left: "right" }[view] ?? view : view;
+    say.textContent = text || VIEW_NOTES[name];
   };
   function howToMove(before, no, semi) {
     if (semi) return "위쪽은 입술에 두고 아래쪽을 앞으로 내밀어요.";
@@ -525,20 +547,29 @@ export async function createChart3d(app, onProgress) {
     if (!running) draw();
   }
 
-  new ResizeObserver(() => {
+  const resized = new ResizeObserver(() => {
     if (!running) draw();
-  }).observe(box);
-  new IntersectionObserver(([entry]) => {
+  });
+  resized.observe(box);
+  const seen = new IntersectionObserver(([entry]) => {
     onScreen = entry.isIntersecting;
     if (!onScreen) return;
     if (busy()) wake();
     else draw();
-  }).observe(box);
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden && plan) stop();
   });
+  seen.observe(box);
+  const whenHidden = () => {
+    if (document.hidden && plan) stop();
+  };
+  document.addEventListener("visibilitychange", whenHidden);
+  // 3D 화면이 꺼지면 앱이 새로 만듭니다. 이 화면이 붙들고 있던 것은 놓아 줍니다.
+  let gone = false;
   stage.canvas.addEventListener("webglcontextlost", () => {
+    gone = true;
     stop();
+    resized.disconnect();
+    seen.disconnect();
+    document.removeEventListener("visibilitychange", whenHidden);
     app.onLost();
   });
 
@@ -546,8 +577,9 @@ export async function createChart3d(app, onProgress) {
   function sync() {
     if (state.selectedPipeNo !== cur.no && !plan) {
       // 그림 운지표에서 다른 관을 고르고 돌아온 경우: 소리 없이 그 자리로
-      Object.assign(cur, { no: state.selectedPipeNo, semi: false }, place(state.selectedPipeNo, false));
       move = null;
+      Object.assign(cur, { no: state.selectedPipeNo, semi: false });
+      rest();
     }
     paintKeys();
     changed();
@@ -556,6 +588,18 @@ export async function createChart3d(app, onProgress) {
   }
 
   look("front", true);
+  // 가만히 있을 때도 이따금 눈을 깜박인다(느린 기기와 '동작 줄이기'에서는 하지 않는다)
+  function blinkLater() {
+    window.setTimeout(() => {
+      if (gone) return;
+      if (quality === 0 && onScreen && root.isConnected && !document.hidden && !camera.on && !camera.noFace) {
+        wink = { t: 0 };
+        wake();
+      }
+      blinkLater();
+    }, nextBlink() * 1000);
+  }
+  if (!calm) blinkLater();
   // 첫 화면을 그리는 데 오래 걸리는 기기는 처음부터 가볍게 움직인다
   function measure() {
     const start = performance.now();
