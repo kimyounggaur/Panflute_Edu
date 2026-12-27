@@ -20,8 +20,9 @@ function constant(name) {
 async function main() {
   // 1. 이 파일 하나만 있어도 앱이 동작해야 한다: 3D는 눌렀을 때만 불러오고, 실패하면 그림으로 돌아간다
   assert(!/<script[^>]+src=/.test(html), "index.html은 다른 스크립트 파일을 미리 불러오지 않아야 합니다.");
-  assert.strictEqual(html.split("import(`./hands3d/chart3d.js").length, 2, "3D 묶음은 한 곳에서만, 눌렀을 때 불러와야 합니다.");
-  assert(html.includes('chartView: "picture"'), "처음에는 그림 운지표가 보여야 합니다.");
+  assert.strictEqual(html.split("import(`./hands3d/chart3d.js").length, 2, "3D 묶음은 한 곳에서만, 보일 때 불러와야 합니다.");
+  assert(html.includes('state.chartView = "3d"'), "처음 열면 3D 두 손이 기본이어야 합니다.");
+assert(html.includes('window.location.protocol !== "file:"'), "파일로 열면 그림이 기본이어야 합니다.");
   assert(html.includes("3D 두 손은 인터넷 주소로 열었을 때 볼 수 있어요"), "파일로 바로 연 경우의 안내가 있어야 합니다.");
   assert(html.includes("이 기기에서는 3D를 켤 수 없어서"), "3D를 켤 수 없는 기기의 안내가 있어야 합니다.");
 
