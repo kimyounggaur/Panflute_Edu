@@ -303,6 +303,31 @@
       margin: 0 0 12px;
     }
 
+    /* 마우스와 키보드를 쓰는 컴퓨터에서만 보이는 단축키 안내 */
+    .shortcut-hint {
+      display: none;
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: .875rem;
+      line-height: 2;
+    }
+
+    .shortcut-hint kbd {
+      padding: 1px 6px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .shortcut-hint {
+        display: block;
+      }
+    }
+
     .hands3d-mount > p {
       display: grid;
       place-items: center;
@@ -1681,7 +1706,8 @@
       });
     }
 
-    function renderChart() {
+    // semi: 고른 관을 기울여 내는 반음으로 보여 줍니다.
+    function renderChart(semi = false) {
       const screen = $("#screen-chart");
       const in3d = state.chartView === "3d";
       const showsHint = !in3d && !state.chartNotice && state.helperVisible;
@@ -1705,6 +1731,7 @@
             </div>
             ${showsHint ? `<div class="helper-bubble">관을 눌러 소리를 들어보세요 👆</div>` : ""}
           </div>
+          <p class="shortcut-hint">단축키 (숫자 1~7 = 도~시): <kbd>Ctrl</kbd> 낮은음 · <kbd>Shift</kbd> 가운데음 · <kbd>Alt</kbd> 낮은음 반음 · <kbd>Alt</kbd>+<kbd>Shift</kbd> 가운데음 반음</p>
           ${state.chartNotice ? `<div class="notice-line chart-notice" role="status">${state.chartNotice}</div>` : ""}
           ${in3d ? `
             <div class="hands3d-mount" id="hands3dMount"><p id="hands3dWait" role="status">3D를 불러오는 중이에요</p></div>
@@ -1726,7 +1753,7 @@
             <div id="mainPipeChart"></div>
           `}
           <div class="info-grid">
-            <div class="info-card" id="chartInfo" aria-live="polite">${chartInfoHtml(state.selectedPipeNo)}</div>
+            <div class="info-card" id="chartInfo" aria-live="polite">${chartInfoHtml(state.selectedPipeNo, semi)}</div>
             <div class="info-card">
               <strong>반음 원리</strong>
               <p>C#4는 2번 D4 관을 불면서 악기 아래쪽을 앞으로 내밀어 반음 낮춥니다. 입술이 구멍을 더 덮게 됩니다.</p>
@@ -1741,6 +1768,7 @@
         renderPipeChart("mainPipeChart", {
           range: state.chartRange,
           highlightNo: state.selectedPipeNo,
+          highlightAccent: semi ? "terra" : "green",
           onPipe(pipe) {
             state.selectedPipeNo = pipe.no;
             state.helperVisible = false;
@@ -2716,6 +2744,58 @@
       updateTabs();
     }
 
+    // ---------- PC 단축키 ----------
+    // 운지표에서만 듣습니다. 숫자 1~7은 도~시입니다.
+    // Ctrl: 낮은음(1~7번 관) · Shift: 가운데음(8~14번 관) · Alt: 낮은음 반음 · Alt+Shift: 가운데음 반음
+    // Shift나 Option을 누르면 event.key가 기호로 바뀌므로 키 자리(event.code)로 읽습니다.
+    function shortcutNote(event) {
+      const degree = Number(/^Digit([1-7])$/.exec(event.code)?.[1]);
+      const { ctrlKey, shiftKey, altKey, metaKey } = event;
+      if (!degree || metaKey) return null;
+      if (altKey && !ctrlKey) {
+        const letter = "CDEFGAB"[degree - 1];
+        const item = SEMITONES.find(entry => entry.base === letter && entry.octave === (shiftKey ? 5 : 4));
+        return item ? { no: item.usePipe.no, semi: true, freq: item.freq } : { missing: letter };
+      }
+      // Ctrl과 Alt를 함께 누른 것(AltGr)과 Ctrl+Shift는 건드리지 않습니다.
+      if (altKey || ctrlKey === shiftKey) return null;
+      const pipe = pipeByNo(degree + (shiftKey ? 7 : 0));
+      return { no: pipe.no, semi: false, freq: pipe.freq };
+    }
+
+    let shortcutPress = 0;
+
+    function onShortcutKey(event) {
+      if (state.tab !== "chart") return;
+      const note = shortcutNote(event);
+      if (!note) return;
+      event.preventDefault(); // Ctrl+숫자의 브라우저 탭 전환 같은 기본 동작을 막습니다.
+      if (event.repeat) return;
+      if (note.missing) {
+        $("#chartInfo").innerHTML = `
+          <strong>${NOTE_KR[note.missing]}#은 ${note.missing === "E" ? "파" : "도"}와 같은 음이에요</strong>
+          <p>반음 단축키는 Alt+1·2·4·5·6입니다.</p>
+        `;
+        return;
+      }
+      state.helperVisible = false;
+      // 한 구간만 보고 있었다면 고른 관이 보이는 구간으로 바꿉니다.
+      if (state.chartRange !== "all") state.chartRange = note.no <= 7 ? "low" : note.no <= 14 ? "mid" : "high";
+      if (state.chartView !== "3d") {
+        state.selectedPipeNo = note.no;
+        playTone(note.freq);
+        renderChart(note.semi);
+        return;
+      }
+      // 3D에서는 두 손이 옮겨 간 뒤에 소리가 납니다. 아직 불러오는 중이면 다 불러온 뒤에 옮깁니다.
+      const press = ++shortcutPress;
+      loadHands3d().then(view => {
+        if (press !== shortcutPress || state.tab !== "chart" || state.chartView !== "3d") return;
+        view.sync();
+        view.select(note.no, note.semi);
+      }).catch(() => {}); // 불러오지 못했다는 안내는 mountHands3d가 합니다.
+    }
+
     function showTab(tab) {
       if (!TABS.includes(tab)) return;
       if (state.tab === "songs" && tab !== "songs") {
@@ -2747,6 +2827,7 @@
       console.log("PIPES", PIPES);
       document.addEventListener("pointerdown", unlockAudio, { passive: true });
       document.addEventListener("keydown", unlockAudio, { passive: true });
+      document.addEventListener("keydown", onShortcutKey);
       $$(".tab-button").forEach(button => {
         button.addEventListener("click", () => showTab(button.dataset.tab));
       });
