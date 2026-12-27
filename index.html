@@ -282,6 +282,38 @@
       font-weight: 700;
     }
 
+    .chart-view {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 12px;
+      align-items: center;
+      margin: 0 0 12px;
+    }
+
+    .chart-view .helper-bubble {
+      margin: 0;
+    }
+
+    .chart-view button {
+      padding: 0 18px;
+      font-weight: 700;
+    }
+
+    .chart-notice {
+      margin: 0 0 12px;
+    }
+
+    .hands3d-mount > p {
+      display: grid;
+      place-items: center;
+      height: clamp(262px, 50vh, 540px);
+      margin: 0;
+      border-radius: var(--radius);
+      background: radial-gradient(90% 85% at 50% 38%, #FFFDF6, #EDE7D7);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
     .range-labels {
       display: grid;
       grid-template-columns: 7fr 7fr 8fr;
@@ -336,65 +368,51 @@
       overflow: hidden;
     }
 
-    .pipe-strip::before {
-      content: "";
-      position: absolute;
-      z-index: 0;
-      left: 10px;
-      right: 10px;
-      top: 14px;
-      height: 34px;
-      clip-path: polygon(0 52%, 8% 26%, 18% 44%, 29% 23%, 42% 40%, 55% 20%, 67% 38%, 79% 21%, 91% 37%, 100% 24%, 100% 100%, 0 100%);
-      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-      background: linear-gradient(180deg, rgba(79, 58, 32, .24), rgba(121, 88, 46, .05));
-    }
-
+    /* 띠: 긴 관 쪽은 낮고 넓게, 짧은 관 쪽은 높고 좁게 두른다. --band-*는 pipeBandStyle()이 관 구간에 맞춰 넣는다. */
     .pipe-band {
       position: absolute;
-      left: 8px;
-      right: 8px;
+      left: 3px;
+      right: 3px;
+      top: 24px;
+      height: var(--pipe-track-height);
       pointer-events: none;
-      transform: skewY(-2deg);
-      transform-origin: center;
     }
 
     .pipe-band-back {
       z-index: 3;
-      top: calc(19px + var(--pipe-track-height) * .25);
-      height: 72px;
-      clip-path: polygon(0 24%, 100% 3%, 100% 78%, 0 100%);
-      border-radius: 999px / 46%;
-      background:
-        linear-gradient(180deg, rgba(47, 35, 23, .82), rgba(102, 72, 39, .86) 48%, rgba(38, 29, 21, .72));
-      box-shadow: 0 9px 14px rgba(44, 32, 20, .18);
+      clip-path: polygon(
+        0 calc(var(--band-l0) * var(--pipe-track-height) - 4px),
+        100% calc(var(--band-r0) * var(--pipe-track-height) - 4px),
+        100% calc(var(--band-r1) * var(--pipe-track-height) + 4px),
+        0 calc(var(--band-l1) * var(--pipe-track-height) + 4px)
+      );
+      background: linear-gradient(90deg, #4A331F, #6D4B2B 26%, #573B22 64%, #432E1C);
     }
 
     .pipe-band-weave {
       z-index: 4;
-      top: calc(34px + var(--pipe-track-height) * .25);
-      height: 42px;
-      clip-path: polygon(0 18%, 100% 0, 100% 80%, 0 100%);
-      border-top: 2px solid rgba(44, 35, 24, .68);
-      border-bottom: 2px solid rgba(44, 35, 24, .72);
-      border-radius: 999px / 45%;
+      clip-path: polygon(
+        0 calc(var(--band-l0) * var(--pipe-track-height)),
+        100% calc(var(--band-r0) * var(--pipe-track-height)),
+        100% calc(var(--band-r1) * var(--pipe-track-height)),
+        0 calc(var(--band-l1) * var(--pipe-track-height))
+      );
       background:
         repeating-linear-gradient(55deg, transparent 0 38px, rgba(48, 39, 27, .66) 39px 42px, transparent 43px 78px),
         repeating-linear-gradient(125deg, transparent 0 38px, rgba(48, 39, 27, .62) 39px 42px, transparent 43px 78px),
-        linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, 0) 38%, rgba(44, 78, 28, .18)),
         linear-gradient(90deg, #6D993F 0%, #92BA55 28%, #7EAC4A 52%, #9BC45C 74%, #5C8A39 100%);
-      box-shadow:
-        inset 0 3px 4px rgba(255, 255, 255, .20),
-        inset 0 -5px 8px rgba(31, 45, 20, .26);
     }
 
+    /* 띠 아래로 떨어지는 그늘 */
     .pipe-band-front {
-      z-index: 5;
-      top: calc(70px + var(--pipe-track-height) * .25);
-      height: 22px;
-      clip-path: polygon(0 22%, 100% 0, 100% 62%, 0 100%);
-      border-radius: 999px / 50%;
-      background: linear-gradient(180deg, rgba(91, 64, 37, .82), rgba(42, 32, 23, .76));
-      box-shadow: 0 4px 8px rgba(45, 32, 21, .22);
+      z-index: 2;
+      clip-path: polygon(
+        0 calc(var(--band-l1) * var(--pipe-track-height)),
+        100% calc(var(--band-r1) * var(--pipe-track-height)),
+        100% calc(var(--band-r1) * var(--pipe-track-height) + 12px),
+        0 calc(var(--band-l1) * var(--pipe-track-height) + 12px)
+      );
+      background: rgba(58, 38, 20, .26);
     }
 
     .pipe-strip.is-full {
@@ -408,29 +426,14 @@
       gap: 3px;
     }
 
-    .pipe-strip.is-compact .pipe-band-back {
-      top: calc(13px + var(--pipe-track-height) * .25);
-      height: 54px;
-    }
-
-    .pipe-strip.is-compact .pipe-band-weave {
-      top: calc(25px + var(--pipe-track-height) * .25);
-      height: 32px;
-    }
-
-    .pipe-strip.is-compact .pipe-band-front {
-      top: calc(54px + var(--pipe-track-height) * .25);
-      height: 17px;
-    }
-
     .pipe-cell {
       position: relative;
       z-index: 2;
       display: grid;
       grid-template-rows: var(--pipe-track-height) auto;
-      gap: 8px;
+      gap: 14px;
       min-width: 0;
-      min-height: calc(var(--pipe-track-height) + 76px);
+      min-height: calc(var(--pipe-track-height) + 82px);
       padding: 0 2px 7px;
       border: 0;
       border-radius: 12px;
@@ -452,10 +455,11 @@
       z-index: 6;
     }
 
+    /* 실제 악기처럼 부는 구멍을 한 줄로 맞추고, 아래끝이 계단처럼 올라가게 한다 */
     .pipe-track {
       position: relative;
       display: flex;
-      align-items: flex-end;
+      align-items: flex-start;
       justify-content: center;
       min-width: 0;
       height: var(--pipe-track-height);
@@ -481,8 +485,8 @@
         inset 4px 0 7px rgba(255, 244, 202, .26),
         inset -8px 0 10px rgba(76, 52, 28, .24),
         0 8px 11px rgba(48, 36, 25, .13);
-      transform: translateY(calc(var(--pipe-rise, 0px) + var(--pipe-lift))) rotate(var(--pipe-lean, 0deg));
-      transform-origin: 50% 100%;
+      transform: translateY(calc(var(--pipe-rise, 0px) + var(--pipe-lift)));
+      transform-origin: 50% 0;
       transition: transform var(--fast), filter var(--fast), box-shadow var(--fast);
     }
 
@@ -1082,9 +1086,9 @@
     }
 
     @keyframes wrongShake {
-      0%, 100% { transform: translateY(calc(var(--pipe-rise, 0px) + var(--pipe-lift, 0px))) rotate(var(--pipe-lean, 0deg)) translateX(0); }
-      25% { transform: translateY(calc(var(--pipe-rise, 0px) + var(--pipe-lift, 0px))) rotate(var(--pipe-lean, 0deg)) translateX(-5px); }
-      75% { transform: translateY(calc(var(--pipe-rise, 0px) + var(--pipe-lift, 0px))) rotate(var(--pipe-lean, 0deg)) translateX(5px); }
+      0%, 100% { transform: translateY(calc(var(--pipe-rise, 0px) + var(--pipe-lift, 0px))) translateX(0); }
+      25% { transform: translateY(calc(var(--pipe-rise, 0px) + var(--pipe-lift, 0px))) translateX(-5px); }
+      75% { transform: translateY(calc(var(--pipe-rise, 0px) + var(--pipe-lift, 0px))) translateX(5px); }
     }
 
     @keyframes floatScore {
@@ -1313,6 +1317,8 @@
       labelMode: "both",
       mirrored: false,
       volume: 0.8,
+      chartView: "picture",
+      chartNotice: "",
       chartRange: window.matchMedia("(max-width: 699px)").matches ? "low" : "all",
       selectedPipeNo: 1,
       helperVisible: true,
@@ -1458,23 +1464,29 @@
       const middle = Math.max(1, (total - 1) / 2);
       const position = total <= 1 ? 0 : (index - middle) / middle;
       const edge = Math.abs(position);
-      const direction = state.mirrored ? -1 : 1;
-      const curveDip = 4.5 + (1 - edge) * 9.5;
-      const organicWobble = Math.sin((pipe.no + index) * .78) * 1.35;
-      const rise = curveDip + organicWobble;
-      const lean = (position * 2.15 * direction) + (Math.sin(pipe.no * .64) * .48);
       const rimShift = Math.sin((pipe.no + 1) * .83) * 1.4;
       const widthAdjust = (1 - edge) * 2.2 + Math.cos(pipe.no * .52) * .75;
       const light = 77.5 + Math.sin(pipe.no * .9) * 3 + (1 - edge) * 1.5;
 
       return [
         `--pipe-h:${pipeHeight(pipe).toFixed(2)}`,
-        `--pipe-rise:${rise.toFixed(2)}px`,
-        `--pipe-lean:${lean.toFixed(2)}deg`,
+        "--pipe-rise:4px",
         `--pipe-rim-shift:${rimShift.toFixed(2)}px`,
         `--pipe-width-adjust:${widthAdjust.toFixed(2)}px`,
         `--pipe-light:${light.toFixed(2)}%`
       ].join(";");
+    }
+
+    // 띠의 자리(관 영역 높이에 대한 비율). 왼쪽 끝 관과 오른쪽 끝 관에서 위(0)와 아래(1)를 구한다.
+    function pipeBandStyle(pipes) {
+      const bandAt = pipe => {
+        const along = (pipe.no - 1) / (PIPES.length - 1);
+        const top = .15 - .07 * along;
+        return [top, top + .115 - .03 * along];
+      };
+      const left = bandAt(pipes[0]);
+      const right = bandAt(pipes[pipes.length - 1]);
+      return `--band-l0:${left[0].toFixed(4)};--band-l1:${left[1].toFixed(4)};--band-r0:${right[0].toFixed(4)};--band-r1:${right[1].toFixed(4)}`;
     }
 
     function createNoiseBuffer(ctx, duration) {
@@ -1501,13 +1513,14 @@
       }
     }
 
-    function playTone(freq, dur = 0.9, vol = state.volume) {
+    // when: 오디오 시계로 적은 시작 시각(초). 없으면 바로 소리 낸다.
+    function playTone(freq, dur = 0.9, vol = state.volume, when = 0) {
       const ctx = ensureAudioContext();
       if (ctx.state === "suspended") {
         ctx.resume();
       }
 
-      const now = ctx.currentTime;
+      const now = Math.max(ctx.currentTime, when);
       const duration = Math.max(.18, dur);
       const master = ctx.createGain();
       const safeVolume = Math.max(0, Math.min(1, vol)) * (freq >= 1000 ? .8 : 1);
@@ -1601,7 +1614,7 @@
         }
       });
 
-      window.setTimeout(() => disconnectVoice(voice), (duration + .18) * 1000);
+      window.setTimeout(() => disconnectVoice(voice), (now - ctx.currentTime + duration + .18) * 1000);
     }
 
     function disconnectVoice(voice) {
@@ -1651,7 +1664,7 @@
 
       root.innerHTML = `
         <div class="pipe-scroll ${scrollClass}">
-          <div class="${stripClass}" style="--pipe-count:${Math.max(1, pipes.length)}">
+          <div class="${stripClass}" style="--pipe-count:${Math.max(1, pipes.length)};${pipeBandStyle(pipes)}">
             <span class="pipe-band pipe-band-back" aria-hidden="true"></span>
             <span class="pipe-band pipe-band-weave" aria-hidden="true"></span>
             <span class="pipe-band pipe-band-front" aria-hidden="true"></span>
@@ -1670,7 +1683,8 @@
 
     function renderChart() {
       const screen = $("#screen-chart");
-      const selected = pipeByNo(state.selectedPipeNo);
+      const in3d = state.chartView === "3d";
+      const showsHint = !in3d && !state.chartNotice && state.helperVisible;
       screen.innerHTML = `
         <div class="section-head">
           <div>
@@ -1683,46 +1697,58 @@
             <button class="icon-button" type="button" id="mirrorInfo" aria-label="좌우 반전 설명">ⓘ</button>
           </div>
         </div>
-        <section class="panel chart-wrap">
-          <div class="mobile-segment" aria-label="모바일 관 구간 선택">
-            <div class="segmented">
-              ${Object.entries(RANGE_LABELS).map(([range, label]) => `
-                <button type="button" class="${state.chartRange === range ? "is-active" : ""}" data-chart-range="${range}">${label}</button>
-              `).join("")}
+        <section class="panel chart-wrap" id="chartPanel">
+          <div class="chart-view">
+            <div class="segmented" role="group" aria-label="운지표 보기 방식">
+              <button type="button" class="${in3d ? "" : "is-active"}" data-chart-view="picture" aria-pressed="${!in3d}">그림</button>
+              <button type="button" class="${in3d ? "is-active" : ""}" data-chart-view="3d" aria-pressed="${in3d}">3D 두 손</button>
             </div>
+            ${showsHint ? `<div class="helper-bubble">관을 눌러 소리를 들어보세요 👆</div>` : ""}
           </div>
-          ${state.helperVisible ? `<div class="helper-bubble">관을 눌러 소리를 들어보세요 👆</div>` : ""}
-          ${state.chartRange === "all" ? `
-            <div class="range-labels" aria-hidden="true">
-              <span>낮은음 · 1-7번</span>
-              <span>가운데음 · 8-14번</span>
-              <span>높은음 · 15-22번</span>
+          ${state.chartNotice ? `<div class="notice-line chart-notice" role="status">${state.chartNotice}</div>` : ""}
+          ${in3d ? `
+            <div class="hands3d-mount" id="hands3dMount"><p id="hands3dWait" role="status">3D를 불러오는 중이에요</p></div>
+          ` : `
+            <div class="mobile-segment" aria-label="모바일 관 구간 선택">
+              <div class="segmented">
+                ${Object.entries(RANGE_LABELS).map(([range, label]) => `
+                  <button type="button" class="${state.chartRange === range ? "is-active" : ""}" data-chart-range="${range}">${label}</button>
+                `).join("")}
+              </div>
             </div>
-          ` : ""}
-          <div id="mainPipeChart"></div>
+            ${state.chartRange === "all" ? `
+              <div class="range-labels" aria-hidden="true">
+                <span>낮은음 · 1-7번</span>
+                <span>가운데음 · 8-14번</span>
+                <span>높은음 · 15-22번</span>
+              </div>
+            ` : ""}
+            <div id="mainPipeChart"></div>
+          `}
           <div class="info-grid">
-            <div class="info-card" aria-live="polite">
-              <strong>${selected.no}번 관 · ${selected.note} · ${selected.kr}</strong>
-              <p>${selected.freq.toFixed(2)}Hz · ${octaveOf(selected.note)}옥타브 · ${selected.no === 22 ? "가장 높은 도" : selected.no === 1 ? "가장 낮은 도" : "자연음 관"}</p>
-            </div>
+            <div class="info-card" id="chartInfo" aria-live="polite">${chartInfoHtml(state.selectedPipeNo)}</div>
             <div class="info-card">
               <strong>반음 원리</strong>
-              <p>C#4는 2번 D4 관을 불면서 악기를 입술 쪽으로 기울여 반음 낮춥니다.</p>
+              <p>C#4는 2번 D4 관을 불면서 악기 아래쪽을 앞으로 내밀어 반음 낮춥니다. 입술이 구멍을 더 덮게 됩니다.</p>
             </div>
           </div>
         </section>
       `;
 
-      renderPipeChart("mainPipeChart", {
-        range: state.chartRange,
-        highlightNo: state.selectedPipeNo,
-        onPipe(pipe) {
-          state.selectedPipeNo = pipe.no;
-          state.helperVisible = false;
-          playTone(pipe.freq);
-          renderChart();
-        }
-      });
+      if (in3d) {
+        mountHands3d();
+      } else {
+        renderPipeChart("mainPipeChart", {
+          range: state.chartRange,
+          highlightNo: state.selectedPipeNo,
+          onPipe(pipe) {
+            state.selectedPipeNo = pipe.no;
+            state.helperVisible = false;
+            playTone(pipe.freq);
+            renderChart();
+          }
+        });
+      }
 
       $("#labelCycle").addEventListener("click", cycleLabelMode);
       $("#mirrorToggle").addEventListener("click", () => {
@@ -1732,12 +1758,153 @@
       $("#mirrorInfo").addEventListener("click", () => {
         window.alert("내 악기를 잡는 방향에 맞춰 보세요.");
       });
+      $$("[data-chart-view]").forEach(button => {
+        button.addEventListener("click", () => showChartView(button.dataset.chartView));
+      });
       $$("[data-chart-range]").forEach(button => {
         button.addEventListener("click", () => {
           state.chartRange = button.dataset.chartRange;
           renderChart();
         });
       });
+    }
+
+    function chartInfoHtml(no, semi = false) {
+      const pipe = pipeByNo(no);
+      if (semi) {
+        const item = SEMITONES.find(entry => entry.usePipe.no === pipe.no);
+        return `
+          <strong>${pipe.no}번 관 기울이기 · ${item.label} · ${item.kr}</strong>
+          <p>${item.freq.toFixed(2)}Hz · ${item.octave}옥타브 · ${pipe.kr}(${pipe.note})보다 반음 낮은 소리</p>
+        `;
+      }
+      return `
+        <strong>${pipe.no}번 관 · ${pipe.note} · ${pipe.kr}</strong>
+        <p>${pipe.freq.toFixed(2)}Hz · ${octaveOf(pipe.note)}옥타브 · ${pipe.no === 22 ? "가장 높은 도" : pipe.no === 1 ? "가장 낮은 도" : "자연음 관"}</p>
+      `;
+    }
+
+    // ---------- 3D 두 손 ----------
+    // hands3d 폴더는 '3D 두 손'을 처음 눌렀을 때만 불러옵니다. 폴더가 없어도 이 파일만으로 앱은 그대로 동작합니다.
+    let hands3d = null;
+    let hands3dLoading = null;
+    let hands3dFails = 0;
+
+    function canDraw3d() {
+      if (hands3d) return true;
+      const context = document.createElement("canvas").getContext("webgl2");
+      // 확인만 하고 바로 돌려줍니다. 한 화면에서 열 수 있는 개수가 정해져 있습니다.
+      context?.getExtension("WEBGL_lose_context")?.loseContext();
+      return Boolean(context);
+    }
+
+    function showChartView(view) {
+      if (view === state.chartView && !state.chartNotice) return;
+      hands3d?.stop();
+      state.chartNotice = "";
+      state.chartView = view;
+      if (view === "3d" && !canDraw3d()) {
+        state.chartView = "picture";
+        state.chartNotice = "이 기기에서는 3D를 켤 수 없어서 그림으로 보여 드려요.";
+      }
+      renderChart();
+      if (state.chartView === "3d") scrollToHands3d();
+    }
+
+    /** 3D 무대와 단추들이 한 화면에 들어오게 넘깁니다. 화면이 낮으면 보기 방식 단추 줄까지만 가립니다. */
+    function scrollToHands3d() {
+      const mount = $("#hands3dMount").getBoundingClientRect();
+      const barTop = $(".tabbar").getBoundingClientRect().top;
+      // 휴대폰에서는 탭 막대가 화면 아래에 떠 있습니다.
+      const bottom = barTop > window.innerHeight / 2 ? barTop : window.innerHeight;
+      const hidden = mount.bottom + 8 - bottom;
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollBy({
+        top: Math.min(mount.top, Math.max($("#chartPanel").getBoundingClientRect().top, hidden)),
+        behavior: calm ? "auto" : "smooth"
+      });
+    }
+
+    function loadHands3d() {
+      if (!hands3dLoading) {
+        const app = {
+          state,
+          rangeLabels: { all: "전체", low: "저음", mid: "중음", high: "고음" },
+          pipeLabelHtml,
+          playTone,
+          stopAllAudio,
+          clock: () => (audioContext?.state === "running" ? audioContext.currentTime : null),
+          async wakeAudio() {
+            const ctx = ensureAudioContext();
+            if (ctx.state !== "running") {
+              await Promise.race([ctx.resume(), new Promise(resolve => window.setTimeout(resolve, 600))]);
+            }
+            return ctx.state === "running";
+          },
+          onChange(no, semi, playing) {
+            state.selectedPipeNo = no;
+            state.helperVisible = false;
+            const card = $("#chartInfo");
+            if (!card || state.chartView !== "3d") return;
+            // 연주 중에는 음마다 화면 읽기 프로그램이 읽지 않게 합니다.
+            card.setAttribute("aria-live", playing ? "off" : "polite");
+            card.innerHTML = chartInfoHtml(no, semi);
+          },
+          onLost() {
+            // 기기가 그래픽 메모리를 거둬 간 경우입니다. 다시 누르면 새로 불러옵니다.
+            hands3d = null;
+            hands3dLoading = null;
+            if (state.chartView !== "3d") return;
+            state.chartView = "picture";
+            state.chartNotice = "3D 화면이 꺼졌어요. ‘3D 두 손’을 다시 눌러 보세요.";
+            renderChart();
+          }
+        };
+        const showProgress = ratio => {
+          const wait = $("#hands3dWait");
+          if (wait) wait.textContent = `3D를 불러오는 중이에요 ${Math.round(ratio * 100)}%`;
+        };
+        // 한 번 실패한 주소는 다시 받지 않는 브라우저가 있어, 다시 누르면 주소 끝을 바꿉니다.
+        const again = hands3dFails ? `?again=${hands3dFails}` : "";
+        hands3dLoading = import(`./hands3d/chart3d.js${again}`)
+          .then(module => module.createChart3d(app, showProgress))
+          .then(view => {
+            hands3d = view;
+            return view;
+          })
+          .catch(error => {
+            hands3dLoading = null;
+            hands3dFails += 1;
+            throw error;
+          });
+      }
+      return hands3dLoading;
+    }
+
+    async function mountHands3d() {
+      try {
+        const isFirst = !hands3d;
+        const view = hands3d || await loadHands3d();
+        // 기다리는 동안 화면이 다시 그려졌거나 그림으로 돌아갔을 수 있습니다.
+        const mount = $("#hands3dMount");
+        if (!mount || state.chartView !== "3d") return;
+        mount.replaceChildren(view.element);
+        view.sync();
+        if (isFirst) {
+          view.measure();
+          scrollToHands3d();
+        }
+      } catch (error) {
+        console.warn("3D 두 손을 불러오지 못했습니다.", error);
+        if (state.chartView !== "3d") return;
+        state.chartView = "picture";
+        state.chartNotice = window.location.protocol === "file:"
+          ? "3D 두 손은 인터넷 주소로 열었을 때 볼 수 있어요. 지금은 그림으로 보여 드려요."
+          : hands3dFails > 1
+            ? "3D를 불러오지 못했어요. 인터넷 연결을 확인하고 화면을 새로 고쳐 보세요."
+            : "3D를 불러오지 못했어요. 인터넷 연결을 확인하고 ‘3D 두 손’을 다시 눌러 보세요.";
+        renderChart();
+      }
     }
 
     function renderFinder() {
@@ -1851,7 +2018,7 @@
 
       return `
         <h3>🪈 ${selected.usePipe.no}번 관(${selected.usePipe.note})을 불면서</h3>
-        <p>악기를 입술 쪽으로 기울여 반음 낮추기 · ${selected.label}</p>
+        <p>악기 아래쪽을 앞으로 내밀어 반음 낮추기 · ${selected.label}</p>
         ${tiltSvg()}
         <div class="inline-actions">
           <button class="action-button" type="button" data-play-finder="original">▶ 원래 관 소리 ${selected.usePipe.note}</button>
@@ -2553,6 +2720,9 @@
       if (!TABS.includes(tab)) return;
       if (state.tab === "songs" && tab !== "songs") {
         stopSongPlayback(true);
+      }
+      if (state.tab === "chart" && tab !== "chart") {
+        hands3d?.stop();
       }
       state.tab = tab;
       updateTabs();
