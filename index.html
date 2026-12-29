@@ -1381,7 +1381,7 @@
     };
 
     let audioContext = null;
-    const activeVoices = new Set();
+    let panFlute = null;
 
     function $(selector, root = document) {
       return root.querySelector(selector);
@@ -1514,15 +1514,367 @@
       return `--band-l0:${left[0].toFixed(4)};--band-l1:${left[1].toFixed(4)};--band-r0:${right[0].toFixed(4)};--band-r1:${right[1].toFixed(4)}`;
     }
 
-    function createNoiseBuffer(ctx, duration) {
-      const length = Math.max(1, Math.floor(ctx.sampleRate * duration));
-      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < length; i += 1) {
-        data[i] = Math.random() * 2 - 1;
+    // ---------- 팬플룻 합성음 ----------
+    // 한쪽이 막힌 관을 부는 소리를 세 부분으로 나누어 만듭니다.
+    //   관의 음   : 홀수 배음(1·3·5…)이 뚜렷하고 짝수 배음은 30dB쯤 작습니다. 짧은 관일수록 배음이 적습니다.
+    //   숨소리    : 바람 소리가 관을 울린 소리입니다. 관의 울림 자리(f, 3f, 5f…)에서 커지고, 불기 시작할 때 잠깐 세집니다.
+    //   부는 사람 : 음이 조금 늦게 차오르고, 숨이 흔들리고, 길게 불면 떨림이 생기고, 끝에서 음이 살짝 내려갑니다.
+    // 관을 기울여 내는 반음은 숨소리를 더 넣고 배음을 줄입니다.
+    function createPanFlute(ctx, options = {}) {
+      const random = options.random || Math.random;
+      // 듣는 사람이 고를 수 있는 값. 숨소리·밝기(배음)·떨림은 1이 기본인 배수이고, 울림은 섞는 크기입니다(0이면 없음).
+      const taste = { air: 1, bright: 1, vibrato: 1, room: 0.1 };
+      const sr = ctx.sampleRate;
+      const voices = new Set();
+      let lastOff = -Infinity; // 앞의 음을 끊은 때
+      const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+      const fromDb = db => 10 ** (db / 20);
+
+      // 배음 2~11의 세기(기본음 대비 dB). C4, C5, C6, C7에서의 값이고 그 사이는 잇습니다.
+      const HARMONICS = [
+        [-33, -12, -36, -16, -39, -24, -43, -31, -47, -38],
+        [-32, -14, -36, -20, -40, -29, -46, -38, -60, -48],
+        [-29, -17, -37, -27, -44, -38, -60, -50, -90, -90],
+        [-27, -21, -40, -34, -52, -48, -90, -90, -90, -90]
+      ];
+
+      // 숨소리의 재료. 바람(흰 잡음)이 막힌 관을 울린 소리를 음역마다 하나씩 미리 만들어 두고,
+      // 음마다 재생 속도를 바꿔 관의 길이에 맞춥니다.
+      // 관 안의 소리는 한 번 오갈 때마다 뒤집혀 돌아오므로 f, 3f, 5f…에서 울리고, 높은 울림일수록 빨리 잦아듭니다.
+      const winds = new Map();
+      function windFor(freq) {
+        const octave = clamp(Math.round(Math.log2(freq / 375)), 0, 2);
+        if (!winds.has(octave)) {
+          const trip = Math.round(sr / (750 * 2 ** octave)); // 관을 한 번 오가는 데 걸리는 표본 수
+          const length = Math.floor(sr * 1.4);
+          const lead = Math.floor(sr * 0.15);
+          // 돌아올 때마다 높은 소리를 더 잃습니다(가우스 곡선으로 뭉갬). 0.95는 한 번 오갈 때 남는 양입니다.
+          const sigma = 0.05 * trip;
+          const half = Math.min(trip - 1, Math.max(1, Math.ceil(3 * sigma)));
+          const kernel = new Float32Array(2 * half + 1);
+          let sum = 0;
+          for (let j = -half; j <= half; j += 1) sum += kernel[j + half] = Math.exp(-j * j / (2 * sigma * sigma));
+          for (let j = 0; j < kernel.length; j += 1) kernel[j] *= 0.95 / sum;
+          const input = new Float32Array(length);
+          for (let i = 0; i < length; i += 1) input[i] = random() * 2 - 1;
+          const pipe = new Float32Array(length);
+          // 끝부분을 먼저 한 번 돌려 두면(lead) 되풀이할 때 처음과 끝이 이어집니다.
+          for (let i = -lead; i < length; i += 1) {
+            const at = i < 0 ? i + length : i;
+            let back = 0;
+            let from = at - trip - half;
+            if (from < 0) from += length;
+            for (let j = 0; j < kernel.length; j += 1) {
+              back += kernel[j] * pipe[from];
+              from += 1;
+              if (from === length) from = 0;
+            }
+            pipe[at] = input[at] - back;
+          }
+          // 관 밖으로 나올 때는 높은 소리가 더 잘 나옵니다(10배음 위로는 고르게). 아주 높은 바람 소리는 조금 덜어 냅니다.
+          const buffer = ctx.createBuffer(1, length, sr);
+          const data = buffer.getChannelData(0);
+          const pole = Math.exp(-2 * Math.PI * Math.min(0.3, 5 / trip));
+          const soft = 1 - Math.exp(-2 * Math.PI * 7000 / sr);
+          let high = 0;
+          let low = 0;
+          let power = 0;
+          for (let i = -lead; i < length; i += 1) {
+            const at = i < 0 ? i + length : i;
+            const before = at === 0 ? length - 1 : at - 1;
+            high = pole * high + (pipe[at] - pipe[before]);
+            low += soft * (high - low);
+            data[at] = low;
+            if (i >= 0) power += low * low;
+          }
+          const scale = 1 / Math.sqrt(power / length);
+          for (let i = 0; i < length; i += 1) data[i] *= scale;
+          winds.set(octave, { buffer, center: sr / (2 * trip) });
+        }
+        return winds.get(octave);
       }
-      return buffer;
+
+      // 음높이의 잔떨림에 쓰는 흰 잡음 2초
+      const hissBuffer = ctx.createBuffer(1, Math.floor(sr * 2), sr);
+      {
+        const data = hissBuffer.getChannelData(0);
+        for (let i = 0; i < data.length; i += 1) data[i] = random() * 2 - 1;
+      }
+
+      // 숨의 흔들림: 0.25~9Hz의 느린 무작위 곡선 4초. 처음과 끝이 이어져 되풀이해도 튀지 않습니다.
+      const driftBuffer = ctx.createBuffer(1, Math.floor(sr * 4), sr);
+      {
+        const steps = 400;
+        const slow = new Float32Array(steps + 1);
+        let power = 0;
+        for (let k = 1; k <= 36; k += 1) {
+          const size = k ** -0.6;
+          const phase = random() * 2 * Math.PI;
+          power += size * size / 2;
+          for (let i = 0; i <= steps; i += 1) slow[i] += size * Math.sin(2 * Math.PI * k * i / steps + phase);
+        }
+        const scale = 1 / Math.sqrt(power);
+        const data = driftBuffer.getChannelData(0);
+        for (let i = 0; i < data.length; i += 1) {
+          const at = i / data.length * steps;
+          const j = Math.floor(at);
+          data[i] = (slow[j] + (slow[j + 1] - slow[j]) * (at - j)) * scale;
+        }
+      }
+
+      // 나가는 길: 모든 음 → (공간 울림) → 여러 음이 겹칠 때만 누르는 제한기 → 스피커
+      const bus = ctx.createGain();
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -3;
+      limiter.knee.value = 0;
+      limiter.ratio.value = 20;
+      limiter.attack.value = 0.002;
+      limiter.release.value = 0.12;
+      // 제한기는 스스로 소리를 키우므로(0dB 입력을 누른 양의 0.6제곱) 그만큼 줄입니다.
+      const trim = ctx.createGain();
+      trim.gain.value = fromDb(-0.6 * (3 - 3 / 20));
+      bus.connect(limiter).connect(trim).connect(options.destination || ctx.destination);
+
+      // 공간 울림: 작은 연습실 크기. 1.3초에 걸쳐 잦아들고 뒤로 갈수록 어두워집니다.
+      // 만드는 데 시간이 걸리므로 첫 음을 내보낸 뒤에 만듭니다.
+      let wet = null;
+      function makeRoom() {
+        const length = Math.floor(sr * 1.6);
+        const room = ctx.createBuffer(2, length, sr);
+        for (let channel = 0; channel < 2; channel += 1) {
+          const data = room.getChannelData(channel);
+          const start = Math.floor(sr * 0.012);
+          const fade = Math.exp(-5.3 / sr);
+          const open = Math.exp(-160 / sr);
+          let size = 1;
+          let closed = 1;
+          let mix = 0;
+          let low = 0;
+          let energy = 0;
+          for (let i = start; i < length; i += 1) {
+            if ((i - start) % 64 === 0) mix = 1 - Math.exp(-2 * Math.PI * (1400 + 7600 * Math.exp(-3 * (i - start) / sr)) / sr);
+            const white = random() * 2 - 1;
+            closed *= open;
+            low += mix * (white - low);
+            data[i] = low * size * (1 - closed);
+            // 어둡게 거르기 전의 힘으로 크기를 맞춥니다. 그래야 팬플룻 음역에서 울림의 크기가 고른 값(room)과 같습니다.
+            energy += (white * size * (1 - closed)) ** 2;
+            size *= fade;
+          }
+          const scale = 1 / Math.sqrt(energy);
+          for (let i = start; i < length; i += 1) data[i] *= scale;
+        }
+        const convolver = ctx.createConvolver();
+        convolver.normalize = false;
+        convolver.buffer = room;
+        wet = ctx.createGain();
+        wet.gain.value = taste.room;
+        bus.connect(convolver).connect(wet).connect(limiter);
+      }
+
+      function set(values = {}) {
+        Object.keys(taste).forEach(key => {
+          if (Number.isFinite(values[key])) taste[key] = Math.max(0, values[key]);
+        });
+        if (wet) wet.gain.value = taste.room;
+      }
+      set(options);
+
+      // 배음 2~11만 담은 파형. 브라우저가 가장 큰 값을 1로 맞추므로 그 값(peak)을 함께 돌려줍니다.
+      const waves = new Map();
+      function overtones(pitch, freq) {
+        const key = Math.round(pitch * 12);
+        if (!waves.has(key)) {
+          const at = clamp(pitch, 0, 2.999);
+          const low = HARMONICS[Math.floor(at)];
+          const high = HARMONICS[Math.floor(at) + 1];
+          const imag = new Float32Array(12);
+          for (let k = 2; k <= 11; k += 1) {
+            const db = low[k - 2] + (high[k - 2] - low[k - 2]) * (at - Math.floor(at));
+            imag[k] = k * freq < sr * 0.45 && db > -80 ? fromDb(db) : 0;
+          }
+          let peak = 0;
+          for (let i = 0; i < 2048; i += 1) {
+            let value = 0;
+            for (let k = 2; k <= 11; k += 1) value += imag[k] * Math.sin(2 * Math.PI * k * i / 2048);
+            peak = Math.max(peak, Math.abs(value));
+          }
+          waves.set(key, { wave: ctx.createPeriodicWave(new Float32Array(12), imag), peak });
+        }
+        return waves.get(key);
+      }
+
+      function play(freq, dur = 0.9, level = 0.8, when = 0) {
+        const t0 = Math.max(ctx.currentTime, when);
+        const pitch = Math.log2(freq / 261.63); // C4 = 0, C7 = 3
+        const height = clamp(pitch, 0, 3);
+        const semitone = Math.round(12 * Math.log2(freq / 440)) + 69;
+        const tilted = [1, 3, 6, 8, 10].includes(((semitone % 12) + 12) % 12);
+        const vary = amount => 1 + (random() * 2 - 1) * amount;
+        const fresh = clamp((t0 - lastOff) / 0.3, 0, 1); // 숨을 새로 시작하면 1, 앞의 음에 바로 이어 불면 0
+
+        // 높은 관일수록 빨리 울리고, 귀에 크게 들리므로 조금 작게 냅니다.
+        const amp = clamp(level, 0, 1) * 0.42 * fromDb(1 - 1.5 * height) * (tilted ? 0.93 : 1);
+        const rise = 0.026 * 2 ** (-0.46 * height) * vary(0.1) * (tilted ? 1.15 : 1) * (0.8 + 0.2 * fresh);
+        const fall = 0.024 * 2 ** (-0.15 * height);
+        const total = Math.max(0.18, dur);
+        const tOff = t0 + Math.max(0.07, total - 5 * fall);
+        const tEnd = tOff + 7 * fall;
+        const tune = (random() * 2 - 1) * 2; // 불 때마다 ±2센트쯤 다릅니다.
+        lastOff = Math.max(lastOff, tOff);
+
+        const nodes = [];
+        const sources = [];
+        const make = node => (nodes.push(node), node);
+        const gain = value => {
+          const node = make(ctx.createGain());
+          node.gain.value = value;
+          return node;
+        };
+
+        // 숨의 세기: 흔들림과 떨림이 여기에 실려 음, 배음, 숨소리가 함께 움직입니다.
+        const breath = gain(1);
+        const gate = gain(1);
+        breath.connect(gate).connect(bus);
+
+        // 관의 음: 기본음과 배음을 따로 두어, 불기 시작할 때 배음이 먼저 올라오게 합니다.
+        const body = make(ctx.createOscillator());
+        const edge = make(ctx.createOscillator());
+        const { wave, peak } = overtones(pitch, freq);
+        edge.setPeriodicWave(wave);
+        const bodyGain = gain(0);
+        const edgeGain = gain(0);
+        const edgeSway = gain(1); // 숨이 세지면 배음이 더 많이 늘어납니다.
+        const edgeLevel = amp * peak * taste.bright * (tilted ? 0.7 : 1);
+        body.connect(bodyGain).connect(breath);
+        edge.connect(edgeSway).connect(edgeGain).connect(breath);
+        sources.push(body, edge);
+        [body, edge].forEach(osc => {
+          osc.frequency.setValueAtTime(freq, t0);
+          // 혀로 끊어 불면 처음에 살짝 높았다가 제자리로 오고, 숨이 빠지면 내려갑니다.
+          osc.detune.setValueAtTime(tune + (5 + 6 * fresh) * vary(0.3), t0);
+          osc.detune.setTargetAtTime(tune, t0, 0.03);
+          osc.detune.setTargetAtTime(tune - 14, tOff, fall * 1.6);
+        });
+        bodyGain.gain.setValueAtTime(0, t0);
+        bodyGain.gain.setTargetAtTime(amp * 0.86, t0 + 0.004, rise);
+        bodyGain.gain.setTargetAtTime(amp, t0 + 5 * rise, 0.18);
+        bodyGain.gain.setTargetAtTime(0, tOff, fall);
+        edgeGain.gain.setValueAtTime(0, t0);
+        edgeGain.gain.setTargetAtTime(edgeLevel * 1.6, t0, rise * 0.45);
+        edgeGain.gain.setTargetAtTime(edgeLevel, t0 + rise * 1.6, rise * 1.2);
+        edgeGain.gain.setTargetAtTime(0, tOff, fall * 0.8);
+
+        // 숨소리: 관을 울린 바람 소리를 이 음의 높이로 틀고, 음의 진동에 맞춰 세기가 흔들리게 합니다.
+        const { buffer, center } = windFor(freq);
+        const wind = make(ctx.createBufferSource());
+        wind.buffer = buffer;
+        wind.loop = true;
+        wind.playbackRate.value = freq / center;
+        sources.push(wind);
+        const pulse = gain(1);
+        body.connect(gain(0.35)).connect(pulse.gain);
+        const windGain = gain(0);
+        const windLevel = amp * taste.air * fromDb(-26 + 1.6 * height) * (tilted ? 1.45 : 1);
+        wind.connect(pulse).connect(windGain).connect(breath);
+        const puff = (1.2 + 1.2 * fresh) * vary(0.2); // 불기 시작할 때의 바람 소리. 이어 불 때는 약합니다.
+        windGain.gain.setValueAtTime(0, t0);
+        windGain.gain.setTargetAtTime(windLevel * (1 + puff), t0, 0.007);
+        windGain.gain.setTargetAtTime(windLevel, t0 + 0.02, 0.022 + rise * 0.6);
+        windGain.gain.setTargetAtTime(0, tOff, fall * 1.4);
+
+        // 숨의 흔들림(늘)과 떨림(0.3초 뒤부터 천천히)
+        const drift = make(ctx.createBufferSource());
+        drift.buffer = driftBuffer;
+        drift.loop = true;
+        sources.push(drift);
+        const vibrato = make(ctx.createOscillator());
+        vibrato.frequency.value = 4.9 * vary(0.07);
+        sources.push(vibrato);
+        const depth = gain(0);
+        depth.gain.setValueAtTime(0, t0);
+        depth.gain.setTargetAtTime(taste.vibrato, t0 + 0.3, 0.25);
+        vibrato.connect(depth);
+        drift.connect(gain(0.25)).connect(vibrato.frequency); // 떨림의 빠르기도 고르지 않습니다.
+        // 바람이 고르지 않아 음높이가 아주 빠르게도 조금씩 떨립니다(3.5센트쯤). 이것이 음과 숨소리를 하나로 묶습니다.
+        const jitter = make(ctx.createBufferSource());
+        jitter.buffer = hissBuffer;
+        jitter.loop = true;
+        sources.push(jitter);
+        const smooth = make(ctx.createBiquadFilter());
+        smooth.type = "lowpass";
+        smooth.frequency.value = 0.3 * freq;
+        smooth.Q.value = 0.7;
+        jitter.connect(smooth);
+        const sway = (source, amount, ...targets) => {
+          const node = gain(amount);
+          source.connect(node);
+          targets.forEach(target => node.connect(target));
+        };
+        sway(smooth, 3.5 * Math.sqrt(3 * sr / (2.22 * 0.3 * freq)), body.detune, edge.detune);
+        sway(drift, 0.07, breath.gain);
+        sway(drift, 2.5, body.detune, edge.detune);
+        sway(drift, 0.12, edgeSway.gain);
+        sway(depth, 0.07, breath.gain);
+        sway(depth, 4.5, body.detune, edge.detune);
+        sway(depth, 0.15, edgeSway.gain);
+
+        // 끝: 남은 소리를 깨끗이 닫고 정리합니다.
+        gate.gain.setValueAtTime(1, tEnd - 0.02);
+        gate.gain.linearRampToValueAtTime(0, tEnd);
+        const voice = {
+          semitone,
+          tEnd,
+          fade(at, time) {
+            const t = Math.max(at, ctx.currentTime);
+            if (t >= voice.tEnd - 0.02) return;
+            voice.tEnd = t + time;
+            try {
+              gate.gain.cancelScheduledValues(t);
+              gate.gain.setValueAtTime(t > t0 ? 1 : 0, t);
+              gate.gain.linearRampToValueAtTime(0, t + time);
+              sources.forEach(source => source.stop(t + time + 0.01));
+            } catch (error) {
+              gate.disconnect();
+            }
+            if (t <= t0) clear(); // 아직 시작하지 않은 음은 바로 치웁니다.
+          }
+        };
+        const clear = () => {
+          voices.delete(voice);
+          nodes.forEach(node => node.disconnect());
+        };
+        // 같은 관을 다시 불면 앞의 소리는 바로 닫습니다(같은 음 둘이 겹쳐 울렁이지 않게).
+        voices.forEach(other => {
+          if (other.semitone === semitone && other.tEnd > t0) other.fade(t0, 0.05);
+        });
+        voices.add(voice);
+        body.onended = clear;
+        wind.start(t0, random() * 1.2);
+        jitter.start(t0, random() * 1.8);
+        drift.start(t0, random() * 3.5);
+        [body, edge, vibrato].forEach(source => source.start(t0));
+        sources.forEach(source => source.stop(tEnd + 0.01));
+        if (!wet && taste.room > 0) makeRoom();
+      }
+
+      function stopAll() {
+        voices.forEach(voice => voice.fade(ctx.currentTime, 0.04));
+        lastOff = -Infinity;
+      }
+
+      return {
+        play,
+        stopAll,
+        /** 숨소리·밝기·떨림·울림을 바꿉니다. 예: set({ air: 1.2, room: 0.05 }). 다음 음부터 바뀌고, 이미 나고 있는 울림의 크기는 바로 바뀝니다. */
+        set,
+        /** 지금 울리고 있거나 예약된 음의 수 */
+        get active() {
+          return voices.size;
+        }
+      };
     }
+    // ---------- 팬플룻 합성음 끝 ----------
 
     function ensureAudioContext() {
       if (!audioContext) {
@@ -1540,122 +1892,21 @@
 
     // when: 오디오 시계로 적은 시작 시각(초). 없으면 바로 소리 낸다.
     function playTone(freq, dur = 0.9, vol = state.volume, when = 0) {
-      const ctx = ensureAudioContext();
-      if (ctx.state === "suspended") {
-        ctx.resume();
+      try {
+        const ctx = ensureAudioContext();
+        if (ctx.state === "suspended") {
+          ctx.resume();
+        }
+        if (!panFlute) panFlute = createPanFlute(ctx);
+        panFlute.play(freq, dur, vol, when);
+      } catch (error) {
+        // 소리를 낼 수 없는 기기에서도 화면은 그대로 쓸 수 있어야 합니다.
+        console.warn("소리를 낼 수 없습니다.", error);
       }
-
-      const now = Math.max(ctx.currentTime, when);
-      const duration = Math.max(.18, dur);
-      const master = ctx.createGain();
-      const safeVolume = Math.max(0, Math.min(1, vol)) * (freq >= 1000 ? .8 : 1);
-      const peak = safeVolume;
-      const sustain = peak * .75;
-      const releaseStart = Math.max(now + .1, now + duration - .2);
-      const voiceNodes = [];
-
-      master.gain.setValueAtTime(0, now);
-      master.gain.linearRampToValueAtTime(peak, now + .03);
-      master.gain.linearRampToValueAtTime(sustain, now + .08);
-      master.gain.setValueAtTime(sustain, releaseStart);
-      master.gain.linearRampToValueAtTime(0, now + duration);
-      master.connect(ctx.destination);
-
-      const lfo = ctx.createOscillator();
-      const lfoDepth = ctx.createGain();
-      lfo.type = "sine";
-      lfo.frequency.setValueAtTime(5, now);
-      lfoDepth.gain.setValueAtTime(0, now);
-      lfoDepth.gain.setValueAtTime(0, now + .25);
-      lfoDepth.gain.linearRampToValueAtTime(4, now + .5);
-      lfo.connect(lfoDepth);
-      voiceNodes.push(lfo, lfoDepth);
-
-      const fundamental = ctx.createOscillator();
-      const fundamentalGain = ctx.createGain();
-      fundamental.type = "sine";
-      fundamental.frequency.setValueAtTime(freq, now);
-      fundamentalGain.gain.setValueAtTime(.55, now);
-      lfoDepth.connect(fundamental.detune);
-      fundamental.connect(fundamentalGain).connect(master);
-      voiceNodes.push(fundamental, fundamentalGain);
-
-      const third = ctx.createOscillator();
-      const thirdGain = ctx.createGain();
-      third.type = "sine";
-      third.frequency.setValueAtTime(freq * 3, now);
-      thirdGain.gain.setValueAtTime(.07, now);
-      lfoDepth.connect(third.detune);
-      third.connect(thirdGain).connect(master);
-      voiceNodes.push(third, thirdGain);
-
-      const breath = ctx.createBufferSource();
-      const breathFilter = ctx.createBiquadFilter();
-      const breathGain = ctx.createGain();
-      breath.buffer = createNoiseBuffer(ctx, duration + .05);
-      breathFilter.type = "bandpass";
-      breathFilter.frequency.setValueAtTime(freq, now);
-      breathFilter.Q.setValueAtTime(12, now);
-      breathGain.gain.setValueAtTime(.05, now);
-      breath.connect(breathFilter).connect(breathGain).connect(master);
-      voiceNodes.push(breath, breathFilter, breathGain);
-
-      const attack = ctx.createBufferSource();
-      const attackFilter = ctx.createBiquadFilter();
-      const attackGain = ctx.createGain();
-      attack.buffer = createNoiseBuffer(ctx, .12);
-      attackFilter.type = "bandpass";
-      attackFilter.frequency.setValueAtTime(freq * 2, now);
-      attackFilter.Q.setValueAtTime(4, now);
-      attackGain.gain.setValueAtTime(.18, now);
-      attackGain.gain.linearRampToValueAtTime(0, now + .08);
-      attack.connect(attackFilter).connect(attackGain).connect(master);
-      voiceNodes.push(attack, attackFilter, attackGain);
-
-      const voice = {
-        master,
-        nodes: voiceNodes,
-        stop() {
-          const t = ctx.currentTime;
-          try {
-            master.gain.cancelScheduledValues(t);
-            master.gain.setValueAtTime(master.gain.value, t);
-            master.gain.linearRampToValueAtTime(0, t + .04);
-          } catch (error) {
-            master.gain.setValueAtTime(0, t);
-          }
-          window.setTimeout(() => disconnectVoice(voice), 90);
-        }
-      };
-
-      activeVoices.add(voice);
-
-      [fundamental, third, breath, attack, lfo].forEach(node => node.start(now));
-      [fundamental, third, breath, attack, lfo].forEach(node => {
-        try {
-          node.stop(now + duration + .05);
-        } catch (error) {
-          // 이미 정지된 오디오 노드는 정리 단계에서 무시합니다.
-        }
-      });
-
-      window.setTimeout(() => disconnectVoice(voice), (now - ctx.currentTime + duration + .18) * 1000);
-    }
-
-    function disconnectVoice(voice) {
-      if (!activeVoices.has(voice)) return;
-      activeVoices.delete(voice);
-      [voice.master, ...voice.nodes].forEach(node => {
-        try {
-          node.disconnect();
-        } catch (error) {
-          // 연결이 이미 끊긴 노드는 그대로 둡니다.
-        }
-      });
     }
 
     function stopAllAudio() {
-      activeVoices.forEach(voice => voice.stop());
+      panFlute?.stopAll();
     }
 
     function renderPipeChart(target, options = {}) {
