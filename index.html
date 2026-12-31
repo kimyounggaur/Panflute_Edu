@@ -2064,10 +2064,12 @@
     }
 
     // ---------- 3D 두 손 ----------
-    // hands3d 폴더는 '3D 두 손'을 처음 눌렀을 때만 불러옵니다. 폴더가 없어도 이 파일만으로 앱은 그대로 동작합니다.
+    // hands3d 폴더는 3D 두 손을 처음 보여 줄 때(기본 보기 또는 ‘3D 두 손’을 처음 누를 때)만 불러옵니다. 폴더가 없어도 이 파일만으로 앱은 그대로 동작합니다.
     let hands3d = null;
     let hands3dLoading = null;
     let hands3dFails = 0;
+    // 사용자가 3D를 직접 눌렀을 때만 무대가 처음 그려진 뒤 화면을 옮깁니다. 처음 여는 기본 화면에서는 옮기지 않습니다.
+    let scrollAfterMount = false;
 
     function canDraw3d() {
       if (hands3d) return true;
@@ -2082,6 +2084,7 @@
       hands3d?.stop();
       state.chartNotice = "";
       state.chartView = view;
+      scrollAfterMount = view === "3d";
       if (view === "3d" && !canDraw3d()) {
         state.chartView = "picture";
         state.chartNotice = "이 기기에서는 3D를 켤 수 없어서 그림으로 보여 드려요.";
@@ -2171,8 +2174,9 @@
         view.sync();
         if (isFirst) {
           view.measure();
-          scrollToHands3d();
+          if (scrollAfterMount) scrollToHands3d();
         }
+        scrollAfterMount = false;
       } catch (error) {
         console.warn("3D 두 손을 불러오지 못했습니다.", error);
         if (state.chartView !== "3d") return;
@@ -3088,6 +3092,8 @@
           renderChart();
         }
       });
+      // 처음 열면 3D 두 손을 보여 줍니다. 3D를 켤 수 없거나 파일로 열었으면 그림으로 둡니다.
+      if (canDraw3d() && window.location.protocol !== "file:") state.chartView = "3d";
       renderAll();
     }
 
